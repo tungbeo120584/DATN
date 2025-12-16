@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Nhập vật tư</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link th:href="@{/css/app.css}" rel="stylesheet">
+    <style>
+        :root{
+            --brand:#0ea5e9; --brand-600:#0891b2; --ink:#0f172a; --muted:#64748b;
+            --line:#e2e8f0; --surface:#ffffff; --bg:#f8fafc;
+        }
+        body{background:var(--bg);color:var(--ink);}
+        .container{max-width:1200px;margin:24px auto;padding:0 12px}
+        .flex{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+        .sp-between{justify-content:space-between}
+        .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 4px 14px rgba(2,8,23,.06)}
+        table{width:100%;border-collapse:collapse}
+        th,td{padding:12px;border-bottom:1px solid var(--line);text-align:left}
+        th{font-weight:600;color:var(--muted);background:#f1f5f9}
+        .mt{margin-top:16px}
+        .badge{padding:4px 10px;border-radius:999px;background:#ecfeff;color:#0c4a6e;border:1px solid #cffafe}
+        input,select,button{font:inherit}
+        input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+        .btn{padding:10px 14px;border-radius:10px;border:1px solid transparent;background:var(--brand);color:#fff;cursor:pointer}
+        .btn:hover{background:var(--brand-600)}
+        .btn.ghost{background:#fff;color:var(--brand);border-color:var(--brand)}
+        .btn.ghost:hover{background:#f0f9ff}
+        .btn.mini{padding:8px 10px;font-size:.92rem}
+        .btn.success{background:#16a34a}.btn.success:hover{background:#15803d}
+        .btn.secondary{background:#6b7280}.btn.secondary:hover{background:#4b5563}
+        .alert{padding:10px;border-radius:10px;margin-top:12px}
+        .alert.success{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}
+        .alert.error{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
+        /* Modal */
+        .modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,.45);display:none;align-items:center;justify-content:center;z-index:50}
+        .modal{width:min(560px,92vw);background:var(--surface);border-radius:16px;border:1px solid var(--line);box-shadow:0 20px 60px rgba(2,8,23,.25);overflow:hidden}
+        .modal header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);background:#f8fafc}
+        .modal header h3{margin:0;font-size:1.05rem}
+        .modal .body{padding:16px}
+        .modal .grid{display:grid;grid-template-columns:1fr;gap:12px}
+        .modal .actions{display:flex;gap:10px;justify-content:flex-end;padding:14px 16px;border-top:1px solid var(--line);background:#f8fafc}
+        .close-x{background:transparent;border:none;font-size:22px;cursor:pointer;color:#334155}
+        .hint{color:var(--muted);font-size:.9rem}
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="sp-between flex">
+        <h2 style="margin:0">Nhập vật tư</h2>
+        <div class="flex">
+            <a class="btn ghost" th:href="@{/vattu/them-danh-sach}">Thêm DS vật tư</a>
+            <a class="btn ghost" th:href="@{/vattu/xuat}">Xuất vật tư</a>
+            <button class="btn success" id="btn-open-import">+ Nhập nhanh</button>
+        </div>
+    </div>
+
+    <div th:if="${success}" class="alert success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert error" th:text="${error}"></div>
+
+    <div class="card mt">
+        <form th:action="@{/vattu/nhap}" method="post" class="flex" style="gap:10px;align-items:flex-end">
+            <div style="min-width:320px;flex:1">
+                <label>Chọn vật tư</label>
+                <select name="idVatTu" required>
+                    <option value="" disabled selected>-- Chọn --</option>
+                    <option th:each="v : ${list}" th:value="${v.id}"
+                            th:text="${v.maVatTu + ' - ' + v.tenVatTu + ' (Tồn: ' + v.soLuongTon + ')'}"></option>
+                </select>
+            </div>
+            <div>
+                <label>Số lượng nhập</label>
+                <input type="number" name="soLuongNhap" min="1" placeholder="Nhập số lượng" required>
+            </div>
+            <div style="flex:1;min-width:220px">
+                <label>Ghi chú (tuỳ chọn)</label>
+                <input type="text" name="ghiChu" placeholder="Nhà cung cấp, PO...">
+            </div>
+            <button class="btn success" type="submit">Xác nhận nhập</button>
+        </form>
+    </div>
+
+    <div class="card mt">
+        <div class="flex" style="justify-content:space-between;align-items:center">
+            <h3 style="margin:0">Danh sách vật tư</h3>
+            <span class="hint">Bấm “Nhập” ở mỗi dòng để mở modal nhập nhanh.</span>
+        </div>
+        <table class="mt">
+            <thead>
+            <tr>
+                <th>Mã VT</th><th>Tên vật tư</th><th>Tồn</th><th>ĐVT</th><th>Nhà cung cấp</th><th style="width:160px">Hành động</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="v : ${list}">
+                <td th:text="${v.maVatTu}"></td>
+                <td th:text="${v.tenVatTu}"></td>
+                <td><span class="badge" th:text="${v.soLuongTon}">0</span></td>
+                <td th:text="${v.donViTinh}"></td>
+                <td th:text="${v.nhaCungCap}"></td>
+                <td>
+                    <button class="btn mini" data-modal="import"
+                            th:data-id="${v.id}"
+                            th:data-label="${v.maVatTu + ' - ' + v.tenVatTu}"
+                            th:data-ton="${v.soLuongTon}">Nhập</button>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(list)}"><td colspan="6">Không có dữ liệu.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal Nhập -->
+<div class="modal-backdrop" id="backdrop-import" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="imp-title">
+        <header>
+            <h3 id="imp-title">Nhập kho</h3>
+            <button class="close-x" data-close="backdrop-import">×</button>
+        </header>
+        <form method="post" th:action="@{/vattu/nhap}">
+            <div class="body">
+                <div class="grid">
+                    <div>
+                        <label>Vật tư</label>
+                        <input type="text" id="imp-label" readonly>
+                        <input type="hidden" name="idVatTu" id="imp-id">
+                        <div class="hint" id="imp-ton">Tồn hiện tại: –</div>
+                    </div>
+                    <div>
+                        <label>Số lượng nhập</label>
+                        <input type="number" min="1" name="soLuongNhap" id="imp-qty" placeholder="Nhập số lượng" required>
+                    </div>
+                    <div>
+                        <label>Ghi chú (tuỳ chọn)</label>
+                        <input type="text" name="ghiChu" id="imp-note" placeholder="Nhà cung cấp, PO...">
+                    </div>
+                </div>
+            </div>
+            <div class="actions">
+                <button type="button" class="btn ghost" data-close="backdrop-import">Hủy</button>
+                <button type="submit" class="btn success">Xác nhận</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const $ = (s, r=document) => r.querySelector(s);
+    const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+    const open = id => { const el = $('#'+id); el.style.display='flex'; el.setAttribute('aria-hidden','false'); }
+    const close = id => { const el = $('#'+id); el.style.display='none'; el.setAttribute('aria-hidden','true'); }
+
+    // Open modal by toolbar button
+    $('#btn-open-import')?.addEventListener('click', () => open('backdrop-import'));
+
+    // Open modal by table row button
+    $$('[data-modal="import"]').forEach(b=>{
+        b.addEventListener('click',()=>{
+            $('#imp-id').value = b.dataset.id;
+            $('#imp-label').value = b.dataset.label || 'Vật tư';
+            $('#imp-ton').textContent = 'Tồn hiện tại: ' + (b.dataset.ton || '-');
+            $('#imp-qty').value = '';
+            $('#imp-note').value = '';
+            open('backdrop-import');
+        });
+    });
+
+    // Close modal actions
+    $$('.close-x,[data-close]').forEach(b=>b.addEventListener('click',e=>close(e.currentTarget.dataset.close)));
+    // Click outside to close
+    $('#backdrop-import').addEventListener('click', (e)=>{ if(e.target===e.currentTarget) close('backdrop-import'); });
+</script>
+</body>
+</html>

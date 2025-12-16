@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<body>
+<div th:fragment="form">
+    <!-- Ẩn title trong modal (giống Đơn thuốc) -->
+    <h3 class="form-title-hidden"
+        th:text="${id} == null ? 'Thêm lần khám' : |Sửa lần khám #${id}|"></h3>
+
+    <form th:action="${id} == null ? @{/lan-kham} : @{/lan-kham/{id}(id=${id})}"
+          method="post">
+        <!-- CSRF -->
+        <input type="hidden" th:if="${_csrf != null}"
+               th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+        <!-- Giữ đường quay về -->
+        <input type="hidden" name="redirect" th:value="${redirect}"/>
+
+        <!-- KHÁCH HÀNG -->
+        <div class="form-row">
+            <label>Khách hàng</label>
+
+            <!-- Khóa KH khi mở từ trang Khám & Điều trị -->
+            <div th:if="${khId != null}">
+                <input type="hidden" name="idKhachHang"
+                       th:value="${form != null ? form.idKhachHang : khId}"/>
+                <div style="font-weight:600"
+                     th:text="${#lists.isEmpty(khachHangList) ? 'Khách hàng #' + khId : khachHangList[0].hoTen}">
+                    Khách hàng
+                </div>
+            </div>
+
+            <!-- Dropdown khi mở từ danh sách Lần khám -->
+            <div th:if="${khId == null}">
+                <select name="idKhachHang" required>
+                    <option value="">-- Chọn khách hàng --</option>
+                    <option th:each="kh : ${khachHangList}"
+                            th:value="${kh.id}"
+                            th:text="${kh.hoTen}"
+                            th:selected="${form != null and form.idKhachHang == kh.id}">
+                    </option>
+                </select>
+            </div>
+        </div>
+
+        <!-- NGƯỜI KHÁM -->
+        <div class="form-row">
+            <label>Người khám</label>
+            <select name="idNhanSu" required>
+                <option value="">-- Chọn nhân sự khám --</option>
+                <option th:each="ns : ${nhanSuList}"
+                        th:value="${ns.id}"
+                        th:text="${ns.hoTen}"
+                        th:selected="${form != null and form.idNhanSu == ns.id}">
+                </option>
+            </select>
+        </div>
+
+        <!-- NGÀY KHÁM -->
+        <div class="form-row">
+            <label>Ngày khám</label>
+            <input type="datetime-local" name="ngayKham"
+                   th:value="${form != null and form.ngayKham != null ? #temporals.format(form.ngayKham, 'yyyy-MM-dd''T''HH:mm') : ''}"
+                   required/>
+        </div>
+
+        <!-- NỘI DUNG -->
+        <div class="form-row form-row--full">
+            <label>Nội dung khám</label>
+            <textarea name="noiDungKham" rows="2"
+                      th:text="${form != null ? form.noiDungKham : ''}"></textarea>
+        </div>
+
+        <!-- CHẨN ĐOÁN -->
+        <div class="form-row form-row--full">
+            <label>Chẩn đoán</label>
+            <textarea name="chanDoan" rows="2"
+                      th:text="${form != null ? form.chanDoan : ''}"></textarea>
+        </div>
+
+        <!-- KẾ HOẠCH -->
+        <div class="form-row form-row--full">
+            <label>Kế hoạch điều trị</label>
+            <textarea name="keHoachDieuTri" rows="2"
+                      th:text="${form != null ? form.keHoachDieuTri : ''}"></textarea>
+        </div>
+
+        <div class="actions">
+            <button type="submit" class="btn btn--primary">Lưu</button>
+            <a th:if="${redirect != null}" th:href="${redirect}" class="btn btn--ghost">Hủy</a>
+        </div>
+    </form>
+
+    <!-- đồng nhất với popup Đơn thuốc -->
+    <style>
+        .form-title-hidden{display:none}
+    </style>
+</div>
+</body>
+</html>

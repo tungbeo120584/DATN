@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Chi tiết đơn thuốc</title>
+
+    <link rel="stylesheet" th:href="@{/css/customer-detail.css}"/>
+    <link rel="stylesheet" th:href="@{/css/app.css}"/>
+
+    <style>
+        .wrap{padding:16px}
+        .panel{background:#fff;border-radius:12px;border:1px solid #e5e7eb;margin-bottom:20px}
+        .panel-hd{padding:10px 14px;border-bottom:1px solid #e5e7eb;font-weight:600}
+        .panel-bd{padding:10px 14px}
+        table{width:100%;border-collapse:collapse}
+        th,td{padding:6px 8px;border-bottom:1px solid #e5e7eb}
+        th{background:#f8fafc;text-align:left;font-weight:600}
+        .btn{border-radius:8px;padding:6px 12px;border:1px solid #d1d5db;font-size:13px}
+        .btn-outline{background:#fff}
+    </style>
+</head>
+
+<body>
+
+<div th:replace="app/customer-detail-nav :: customer-detail-nav(${kh}, ${tab})"></div>
+
+<div class="wrap">
+
+    <div class="panel">
+        <div class="panel-hd">Thông tin đơn thuốc</div>
+        <div class="panel-bd">
+
+            <p><b>Bệnh nhân:</b> <span th:text="${kh.hoTen}"></span></p>
+            <p><b>Bác sĩ kê đơn:</b> <span th:text="${don.bacSi.hoTen}"></span></p>
+            <p><b>Ngày kê đơn:</b>
+                <span th:text="${#temporals.format(don.ngayKeDon, 'dd/MM/yyyy')}"></span></p>
+
+            <p><b>Tên đơn:</b> <span th:text="${don.tenDonThuoc} ?: 'Không đặt tên'"></span></p>
+
+            <p>
+                <b>Tổng giá trị đơn thuốc:</b>
+                <span th:text="${#numbers.formatDecimal(tongTien, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
+            </p>
+
+            <p><b>Ghi chú:</b></p>
+            <div th:text="${don.ghiChu}" style="white-space:pre-line"></div>
+
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-hd">Danh sách thuốc</div>
+        <div class="panel-bd">
+            <table>
+                <thead>
+                <tr>
+                    <th>Mã</th>
+                    <th>Tên thuốc</th>
+                    <th>SL</th>
+                    <th>Liều dùng</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="ct : ${ctList}">
+                    <td th:text="${ct.thuoc.maThuoc}"></td>
+                    <td th:text="${ct.thuoc.tenThuoc}"></td>
+                    <td th:text="${ct.soLuong}"></td>
+                    <td th:text="${ct.lieuDung}"></td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(ctList)}">
+                    <td colspan="4" style="text-align:center;color:#6b7280;padding:16px">
+                        Đơn thuốc không có thuốc nào.
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div style="text-align:right;margin-top:12px">
+        <a th:href="@{|/don-thuoc/${kh.id}|}" class="btn btn-outline">← Quay lại</a>
+    </div>
+
+</div>
+
+</body>
+</html>

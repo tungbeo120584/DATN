@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Danh sách khách hàng</title>
+  <link rel="stylesheet" th:href="@{/css/customers.css?v=2}"/>
+</head>
+<body>
+<div class="page page--customers">
+  <!-- Header + actions -->
+  <header class="page-header">
+    <h1 class="page-title">Danh sách khách hàng</h1>
+    <div class="page-actions">
+      <form class="search search--lg" method="get" th:action="@{/khach-hang}">
+        <input type="text" name="q" class="input input--search"
+               placeholder="Tìm kiếm khách hàng theo tên, số điện thoại..." th:value="${q}"/>
+      </form>
+
+      <div class="btn-group">
+        <!-- MENU HIỂN THỊ CỘT -->
+        <div class="columns-picker">
+          <button type="button" class="btn btn--ghost" id="toggle-columns">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3V5zm2 2v10h4V7H5zm6 0v10h4V7h-4zm10 10V7h-4v10h4z"/></svg>
+            Hiển thị cột
+          </button>
+          <div id="columns-menu" class="menu hidden">
+            <label><input type="checkbox" data-col="gioiTinh" checked/> Giới tính</label>
+            <label><input type="checkbox" data-col="ngaySinh" checked/> Ngày sinh</label>
+            <label><input type="checkbox" data-col="nhanSuTao" checked/> Người tạo hồ sơ</label>
+            <label><input type="checkbox" data-col="ngayTao" checked/> Ngày tạo</label>
+            <label><input type="checkbox" data-col="diaChi"/> Địa chỉ</label>
+            <label><input type="checkbox" data-col="ngheNghiep"/> Nghề nghiệp</label>
+            <label><input type="checkbox" data-col="email"/> Email</label>
+            <label><input type="checkbox" data-col="cccd"/> CCCD</label>
+            <label><input type="checkbox" data-col="tienSuBenh"/> Tiền sử bệnh</label>
+            <label><input type="checkbox" data-col="ghiChu"/> Ghi chú</label>
+          </div>
+        </div>
+
+        <button class="btn btn--primary" id="btn-open-drawer">Thêm mới</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Content -->
+  <main class="content" id="content">
+    <div class="table-wrapper">
+      <table class="grid grid--comfortable" id="customer-grid">
+        <thead>
+        <tr>
+          <th class="col-id" style="width:120px">Mã hồ sơ</th>
+          <th class="col-hoTen">Họ và tên</th>
+          <th class="col-soDienThoai" style="width:160px">Số điện thoại</th>
+          <th class="col-gioiTinh" style="width:120px">Giới tính</th>
+          <th class="col-ngaySinh" style="width:140px">Ngày sinh</th>
+          <th class="col-diaChi col-hidden">Địa chỉ</th>
+          <th class="col-ngheNghiep col-hidden">Nghề nghiệp</th>
+          <th class="col-email col-hidden">Email</th>
+          <th class="col-cccd col-hidden">CCCD</th>
+          <th class="col-tienSuBenh col-hidden">Tiền sử bệnh</th>
+          <th class="col-ghiChu col-hidden">Ghi chú</th>
+          <th class="col-nhanSuTao">Người tạo hồ sơ</th>
+          <th class="col-ngayTao" style="width:160px">Ngày tạo</th>
+          <th style="width:140px">Thao tác</th>
+        </tr>
+        </thead>
+        <tbody id="kh-rows">
+        <tr th:each="kh : ${pageData.content}" th:attr="data-id=${kh.id}">
+          <td class="col-id" th:text="${kh.id}"></td>
+          <td class="col-hoTen">
+            <a class="link" th:href="@{'/khach-hang/' + ${kh.id}}" th:text="${kh.hoTen}"></a>
+          </td>
+          <td class="col-soDienThoai" th:text="${kh.soDienThoai}"></td>
+          <td class="col-gioiTinh" th:text="${kh.gioiTinh} ?: '-'"></td>
+          <td class="col-ngaySinh" th:text="${#temporals.format(kh.ngaySinh,'dd/MM/yyyy')}"></td>
+          <td class="col-diaChi col-hidden" th:text="${kh.diaChi} ?: '-'"></td>
+          <td class="col-ngheNghiep col-hidden" th:text="${kh.ngheNghiep} ?: '-'"></td>
+          <td class="col-email col-hidden" th:text="${kh.email} ?: '-'"></td>
+          <td class="col-cccd col-hidden" th:text="${kh.cccd} ?: '-'"></td>
+          <td class="col-tienSuBenh col-hidden" th:text="${kh.tienSuBenh} ?: '-'"></td>
+          <td class="col-ghiChu col-hidden" th:text="${kh.ghiChu} ?: '-'"></td>
+          <td class="col-nhanSuTao"
+              th:text="${kh.nhanSuTao != null ? kh.nhanSuTao.hoTen : '-'}"></td>
+          <td class="col-ngayTao" th:text="${#temporals.format(kh.ngayTao,'dd/MM/yyyy HH:mm')}"></td>
+
+          <td>
+            <button type="button" class="icon-btn js-edit" th:attr="data-id=${kh.id}" title="Sửa">
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/>
+              </svg>
+            </button>
+
+            <form th:action="@{'/khach-hang/' + ${kh.id} + '/delete'}"
+                  method="post" class="inline js-delete-form"
+                  onsubmit="return confirm('Xoá khách hàng này?')">
+              <button type="submit" class="icon-btn icon-btn--danger" title="Xoá">
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 7h12l-1 14H7L6 7zm3-3h6l1 2H8l1-2z"/>
+                </svg>
+              </button>
+            </form>
+          </td>
+        </tr>
+        </tbody>
+
+      </table>
+    </div>
+
+    <!-- Footer pagination -->
+    <div class="list-footer">
+      <div class="list-counter">
+        <span th:with="
+              start=${pageData.number * pageData.size + (pageData.totalElements > 0 ? 1 : 0)},
+              end=${(pageData.number * pageData.size + pageData.numberOfElements)}">
+          <span th:text="${start}">1</span>–<span th:text="${end}">25</span>
+        </span>
+        /
+        <span th:text="${pageData.totalElements}">0</span> bản ghi
+      </div>
+
+      <div class="pagination">
+        <a class="btn btn--ghost" th:if="${pageData.hasPrevious()}"
+           th:href="@{|/khach-hang?page=${pageData.number - 1}&q=${q}|}">‹</a>
+        <span class="page-index" th:text="${pageData.number + 1}">1</span>
+        <a class="btn btn--ghost" th:if="${pageData.hasNext()}"
+           th:href="@{|/khach-hang?page=${pageData.number + 1}&q=${q}|}">›</a>
+        <div class="page-size">
+          <select disabled title="Cố định 25/trang"><option selected>25/page</option></select>
+        </div>
+      </div>
+    </div>
+  </main>
+
+</div>
+
+<!-- Defer để JS chạy sau khi DOM sẵn -->
+<script th:src="@{/js/customers.js?v=2}" defer></script>
+</body>
+</html>

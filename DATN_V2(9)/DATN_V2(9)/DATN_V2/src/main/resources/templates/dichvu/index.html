@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Quản lý dịch vụ</title>
+
+    <!-- Nếu bạn có app.css riêng thì thêm ở đây -->
+    <!-- <link rel="stylesheet" th:href="@{/css/app.css}"/> -->
+    <link rel="stylesheet" th:href="@{/css/lankham.css}"/>
+
+    <style>
+        :root{
+            --line:#e5e7eb;
+            --muted:#64748b;
+            --card:#fff;
+            --brand:#2563eb;
+            --danger:#dc2626;
+        }
+        body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;background:#f9fafb;color:#0f172a}
+        .wrap{padding:16px;max-width:1200px;margin:0 auto}
+        .panel{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:16px}
+        .panel-hd{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+        .panel-bd{padding:12px 14px}
+        .grid{width:100%;border-collapse:separate;border-spacing:0}
+        .grid thead th{background:#f3f4f6;padding:10px 12px;text-align:left;font-size:13px}
+        .grid tbody td{padding:10px 12px;border-top:1px solid var(--line);font-size:13px;vertical-align:middle}
+        .btn{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;text-decoration:none;font-size:13px}
+        .btn--primary{background:var(--brand);border-color:var(--brand);color:#fff}
+        .btn--ghost{background:#fff;border-color:var(--line);color:#111827}
+        .btn--danger{background:#fee2e2;border-color:#fecaca;color:#b91c1c}
+        .icon-btn{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:14px;cursor:pointer;text-decoration:none}
+        .icon-btn--danger{border-color:#fecaca;color:#b91c1c}
+        .tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;border:1px solid var(--line);font-size:12px}
+        .tag--active{background:#dcfce7;border-color:#bbf7d0;color:#166534}
+        .tag--inactive{background:#fee2e2;border-color:#fecaca;color:#b91c1c}
+        .filter-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+        .filter-bar input[type="text"],
+        .filter-bar select{
+            padding:6px 8px;border-radius:8px;border:1px solid var(--line);font-size:13px;min-width:150px
+        }
+        .inline{display:inline}
+        .empty{padding:18px 10px;text-align:center;color:var(--muted);font-size:13px}
+        .alert{padding:8px 10px;border-radius:8px;font-size:13px;margin-bottom:10px}
+        .alert-success{background:#ecfdf3;border:1px solid #bbf7d0;color:#166534}
+        .alert-error{background:#fee2e2;border:1px solid #fecaca;color:#b91c1c}
+        .pagination{display:flex;justify-content:flex-end;align-items:center;gap:4px;margin-top:12px;font-size:13px}
+        .page-btn{min-width:32px;height:30px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;text-decoration:none}
+        .page-btn--active{background:var(--brand);border-color:var(--brand);color:#fff}
+        .page-btn[disabled]{opacity:.5;cursor:default}
+        @keyframes sp{to{transform:rotate(1turn)}}
+    </style>
+</head>
+<body>
+
+<main class="wrap">
+
+    <!-- HEADER -->
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h2 style="margin:0">Quản lý dịch vụ</h2>
+        <button class="btn btn--primary"
+                data-modal
+                data-title="Thêm dịch vụ"
+                data-url="/dich-vu/create">
+            + Thêm dịch vụ
+        </button>
+    </div>
+
+    <!-- THÔNG BÁO -->
+    <div th:if="${success != null}" class="alert alert-success" th:text="${success}">Thành công</div>
+    <div th:if="${error != null}" class="alert alert-error" th:text="${error}">Có lỗi xảy ra</div>
+
+    <!-- PANEL CHÍNH -->
+    <section class="panel">
+        <div class="panel-hd">
+            <h3 style="margin:0;font-size:15px">Danh sách dịch vụ</h3>
+            <span style="font-size:12px;color:var(--muted)">Quản lý bảng giá & thông tin dịch vụ</span>
+        </div>
+        <div class="panel-bd">
+            <!-- Thanh filter -->
+            <form class="filter-bar" method="get" th:action="@{/dich-vu}">
+                <!-- Tìm kiếm -->
+                <input type="text" name="q" placeholder="Tìm theo tên dịch vụ..."
+                       th:value="${q}"/>
+
+                <!-- Loại dịch vụ -->
+                <select name="loaiId">
+                    <option value="">-- Tất cả loại --</option>
+                    <option th:each="ldv : ${loaiList}"
+                            th:value="${ldv.id}"
+                            th:text="${ldv.tenLoaiDichVu}"
+                            th:selected="${loaiId != null and loaiId == ldv.id}">
+                    </option>
+                </select>
+
+                <!-- Trạng thái -->
+                <select name="trangThai">
+                    <option value="">-- Tất cả trạng thái --</option>
+                    <option value="Hoạt động"
+                            th:selected="${trangThai != null and trangThai == 'Hoạt động'}">
+                        Hoạt động
+                    </option>
+                    <option value="Ngưng sử dụng"
+                            th:selected="${trangThai != null and trangThai == 'Ngưng sử dụng'}">
+                        Ngưng sử dụng
+                    </option>
+                </select>
+
+                <button type="submit" class="btn btn--ghost">Lọc</button>
+            </form>
+
+            <!-- BẢNG DỊCH VỤ -->
+            <table class="grid">
+                <thead>
+                <tr>
+                    <th style="width:26%">Tên dịch vụ</th>
+                    <th style="width:20%">Loại</th>
+                    <th style="width:14%">Đơn giá hiện tại</th>
+                    <th style="width:12%">Thời lượng</th>
+                    <th style="width:12%">Trạng thái</th>
+                    <th style="width:16%">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody th:if="${page != null and page.totalElements > 0}">
+                <tr th:each="dv : ${page.content}">
+                    <td th:text="${dv.tenDichVu}">Tên dịch vụ</td>
+                    <td th:text="${dv.loai != null ? dv.loai.tenLoaiDichVu : '-'}">Loại</td>
+                    <td th:text="${#numbers.formatDecimal(dv.donGia,0,'COMMA',0,'POINT')}">0</td>
+                    <td th:text="${dv.thoiLuongPhut != null ? dv.thoiLuongPhut + ' phút' : '-'}">-</td>
+                    <td>
+                        <span th:class="${dv.trangThai == 'Hoạt động' ? 'tag tag--active' : 'tag tag--inactive'}"
+                              th:text="${dv.trangThai}">Hoạt động</span>
+                    </td>
+                    <td>
+                        <!-- Sửa -->
+                        <a th:href="@{|/dich-vu/${dv.id}/edit|}"
+                           class="icon-btn"
+                           data-modal
+                           th:attr="data-title=${'Sửa dịch vụ - ' + dv.tenDichVu}">
+                            ✎
+                        </a>
+
+                        <!-- Lịch sử giá -->
+                        <a th:href="@{|/dich-vu/${dv.id}/price-history|}"
+                           class="icon-btn"
+                           data-modal
+                           th:attr="data-title=${'Lịch sử giá - ' + dv.tenDichVu}">
+                            💲
+                        </a>
+
+                        <!-- Đổi trạng thái -->
+                        <form class="inline"
+                              th:action="@{|/dich-vu/${dv.id}/toggle-status|}"
+                              method="post"
+                              onsubmit="return confirm('Cập nhật trạng thái dịch vụ này?');">
+                            <input type="hidden" th:if="${_csrf != null}"
+                                   th:name="${_csrf.parameterName}"
+                                   th:value="${_csrf.token}"/>
+                            <button type="submit"
+                                    th:title="${dv.trangThai == 'Hoạt động' ? 'Ngưng sử dụng' : 'Kích hoạt lại'}"
+                                    th:class="${dv.trangThai == 'Hoạt động' ? 'icon-btn icon-btn--danger' : 'icon-btn'}">
+                                <span th:text="${dv.trangThai == 'Hoạt động' ? '⏸' : '▶'}">⏸</span>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+
+                <tbody th:if="${page == null or page.totalElements == 0}">
+                <tr>
+                    <td colspan="6" class="empty">Chưa có dịch vụ nào.</td>
+                </tr>
+                </tbody>
+            </table>
+
+            <!-- PHÂN TRANG -->
+            <div class="pagination" th:if="${page != null and page.totalPages > 1}">
+                <a th:if="${page.hasPrevious()}"
+                   th:href="@{/dich-vu(page=${page.number-1}, size=${page.size}, q=${q}, loaiId=${loaiId}, trangThai=${trangThai})}"
+                   class="page-btn">&laquo;</a>
+                <button class="page-btn" disabled th:if="${!page.hasPrevious()}">&laquo;</button>
+
+                <span th:each="i : ${#numbers.sequence(0, page.totalPages-1)}">
+                    <a th:if="${i != page.number}"
+                       th:href="@{/dich-vu(page=${i}, size=${page.size}, q=${q}, loaiId=${loaiId}, trangThai=${trangThai})}"
+                       th:text="${i+1}"
+                       class="page-btn">1</a>
+                    <button th:if="${i == page.number}"
+                            th:text="${i+1}"
+                            class="page-btn page-btn--active">1</button>
+                </span>
+
+                <a th:if="${page.hasNext()}"
+                   th:href="@{/dich-vu(page=${page.number+1}, size=${page.size}, q=${q}, loaiId=${loaiId}, trangThai=${trangThai})}"
+                   class="page-btn">&raquo;</a>
+                <button class="page-btn" disabled th:if="${!page.hasNext()}">&raquo;</button>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- MODAL chung -->
+<div id="modal-overlay"
+     style="position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;z-index:60;"></div>
+<div id="modal"
+     role="dialog" aria-modal="true" aria-labelledby="modal-title"
+     style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:61;">
+    <div style="width:min(800px,96vw);height:min(80vh,700px);background:#fff;border-radius:12px;
+                box-shadow:0 10px 30px rgba(0,0,0,.2);display:flex;flex-direction:column;overflow:hidden;">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;
+                    border-bottom:1px solid #e5e7eb;">
+            <h3 id="modal-title" style="margin:0;font-size:16px;font-weight:700">Chi tiết</h3>
+            <button type="button" id="modal-close"
+                    style="border:none;background:#eef2ff;border-radius:8px;padding:4px 8px;cursor:pointer">
+                ✕
+            </button>
+        </div>
+        <div id="modal-body" style="padding:12px 14px;overflow:auto">
+            <div style="width:24px;height:24px;border:3px solid #e5e7eb;border-top-color:#60a5fa;
+                        border-radius:50%;animation:sp .9s linear infinite;margin:24px auto"></div>
+        </div>
+    </div>
+</div>
+
+<script th:inline="none">
+    (function(){
+        const overlay = document.getElementById('modal-overlay');
+        const modal   = document.getElementById('modal');
+        const body    = document.getElementById('modal-body');
+        const titleEl = document.getElementById('modal-title');
+
+        function openModal(url, title){
+            overlay.style.display = 'flex';
+            modal.style.display   = 'flex';
+            if (title) titleEl.textContent = title;
+
+            body.innerHTML =
+                '<div style="width:24px;height:24px;border:3px solid #e5e7eb;border-top-color:#60a5fa;' +
+                'border-radius:50%;animation:sp .9s linear infinite;margin:24px auto"></div>';
+
+            fetch(url, {headers: {'X-Requested-With':'XMLHttpRequest'}})
+                .then(r => r.text())
+                .then(html => { body.innerHTML = html; })
+                .catch(() => { body.innerHTML = '<p style="color:#ef4444">Không tải được nội dung.</p>'; });
+        }
+
+        function closeModal(){
+            overlay.style.display = 'none';
+            modal.style.display   = 'none';
+            body.innerHTML = '';
+        }
+
+        document.addEventListener('click', function(e){
+            const btn = e.target.closest('[data-modal]');
+            if(!btn) return;
+            e.preventDefault();
+            const url   = btn.getAttribute('data-url') || btn.getAttribute('href');
+            const title = btn.getAttribute('data-title') || '';
+            openModal(url, title);
+        });
+
+        document.getElementById('modal-close').addEventListener('click', closeModal);
+        overlay.addEventListener('click', closeModal);
+        document.addEventListener('keydown', function(e){
+            if(e.key === 'Escape') closeModal();
+        });
+    })();
+</script>
+
+</body>
+</html>

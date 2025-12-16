@@ -1,0 +1,171 @@
+/* ===== FONT + MÀU CHUNG ===== */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+body {
+    font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    color: #0f172a;
+    background:#f5f6f8;
+}
+
+/* ===== HEADER ===== */
+.customer-header {
+    margin-bottom: 4px;
+}
+
+.customer-header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.customer-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.customer-back {
+    font-size: 26px;
+    text-decoration: none;
+    color: #0f172a;
+    line-height: 1;
+}
+
+.customer-name {
+    font-size: 30px;
+    font-weight: 800;
+    color: #0f172a;
+}
+
+.btnbar {
+    display:flex;
+    gap:10px;
+    align-items:center;
+}
+
+.btn {
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 14px;
+    border:1px solid #e5e7eb;
+    border-radius:10px;
+    background:#fff;
+    text-decoration:none;
+    cursor:pointer;
+    font-size:14px;
+    font-weight:500;
+    color:#1e293b;
+    transition:all .15s ease;
+}
+.btn:hover { background:#f1f5f9; }
+
+.btn--primary {
+    background:#2563eb;
+    color:#fff;
+    border-color:#2563eb;
+}
+.btn--primary:hover {
+    background:#1d4ed8;
+}
+
+/* ===== NAV TAB ===== */
+.customer-nav {
+    border-bottom: 1px solid #e5e7eb;
+    margin-bottom: 16px;
+}
+
+.customer-nav-inner {
+    display:flex;
+    gap:28px;
+    overflow-x:auto;
+    white-space:nowrap;
+    padding-bottom:4px;
+}
+
+.customer-nav-link {
+    font-size:17px;
+    color:#334155;
+    font-weight:500;
+    padding:10px 0;
+    position:relative;
+    text-decoration:none;
+    transition:color .15s ease;
+}
+
+.customer-nav-link:hover {
+    color:#0ea5e9;
+}
+
+.customer-nav-link.active {
+    color:#0284c7;
+    font-weight:700;
+}
+
+.customer-nav-link.active::after {
+    content:"";
+    position:absolute;
+    left:0;
+    right:0;
+    bottom:-6px;
+    height:3px;
+    background:#0284c7;
+    border-radius:999px;
+}
+
+/* ===== GRID CARDS ===== */
+.cards {
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap:16px;
+}
+
+.card {
+    background:#fff;
+    border:1px solid #e2e8f0;
+    border-radius:14px;
+    padding:14px 16px;
+    box-shadow:0 1px 2px rgba(0,0,0,.04);
+}
+
+.card h3 {
+    margin:0 0 8px;
+    font-size:17px;
+    font-weight:700;
+    color:#0f172a;
+}
+
+/* ===== TABLE CHUNG ===== */
+.table {
+    width:100%;
+    border-collapse: collapse;
+    margin-top:8px;
+}
+
+.table th,
+.table td {
+    padding:8px 10px;
+    border-bottom:1px solid #f1f5f9;
+    text-align:left;
+    font-size:14px;
+}
+
+.table th {
+    font-weight:600;
+    color:#475569;
+}
+
+.table td {
+    color:#0f172a;
+}
+
+/* ===== KEY-VALUE LAYOUT (nếu cần dùng) ===== */
+.kv {
+    display:grid;
+    grid-template-columns:220px 1fr;
+    gap:8px 12px;
+}
+.kv .label {
+    color:#6b7280;
+}

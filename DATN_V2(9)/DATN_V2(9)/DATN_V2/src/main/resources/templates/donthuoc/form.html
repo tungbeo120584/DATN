@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8"/>
+    <title th:text="${don.id} != null ? 'Sửa đơn thuốc' : 'Thêm đơn thuốc'">Đơn thuốc</title>
+
+    <link rel="stylesheet" th:href="@{/css/customer-detail.css}"/>
+    <link rel="stylesheet" th:href="@{/css/app.css}"/>
+
+    <style>
+        .wrap{padding:16px}
+        .panel{background:#fff;border-radius:12px;border:1px solid #e5e7eb;margin-bottom:20px}
+        .panel-hd{padding:10px 14px;border-bottom:1px solid #e5e7eb;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+        .panel-bd{padding:10px 14px}
+
+        label{font-size:12px;font-weight:600;color:#475569;margin-bottom:4px;display:block}
+        input,select,textarea{width:100%;border-radius:8px;border:1px solid #d1d5db;padding:6px 8px;font-size:13px}
+
+        table{width:100%;border-collapse:collapse;font-size:13px}
+        th,td{padding:6px 8px;border-bottom:1px solid #e5e7eb}
+        th{background:#f9fafb;text-align:left;font-weight:600}
+
+        .btn{border-radius:8px;padding:6px 12px;font-size:13px;border:1px solid transparent;cursor:pointer}
+        .btn-primary{background:#2563eb;color:#fff}
+        .btn-outline{background:#fff;border-color:#d1d5db;color:#1e293b}
+
+        .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:999}
+        .modal.open{display:flex}
+        .modal-box{background:#fff;border-radius:12px;width:900px;max-height:90vh;overflow:hidden;display:flex;flex-direction:column}
+        .modal-hd{padding:10px 14px;border-bottom:1px solid #e5e7eb;display:flex;justify-content:space-between;align-items:center;font-weight:600}
+        .modal-bd{padding:10px 14px;overflow:auto}
+    </style>
+</head>
+
+<body>
+
+<!-- NAV -->
+<div th:replace="app/customer-detail-nav :: customer-detail-nav(${kh}, ${tab})"></div>
+
+<div class="wrap">
+
+    <form th:action="@{|/don-thuoc/${kh.id}/save|}" method="post">
+        <input type="hidden" th:field="${don.id}"/>
+
+        <!-- PANEL 1: THÔNG TIN ĐƠN -->
+        <div class="panel">
+            <div class="panel-hd">Thông tin đơn thuốc</div>
+            <div class="panel-bd">
+
+                <div style="margin-bottom:12px">
+                    <label>Bệnh nhân</label>
+                    <div th:text="${kh.hoTen}" style="font-weight:600"></div>
+                    <small th:text="${kh.soDienThoai}"></small>
+                </div>
+
+                <div style="margin-bottom:12px">
+                    <label for="tenDonThuoc">Tên đơn thuốc</label>
+                    <input id="tenDonThuoc" type="text" th:field="${don.tenDonThuoc}"/>
+                </div>
+
+                <div style="margin-bottom:12px">
+                    <label for="bacSiId">Bác sĩ kê đơn</label>
+                    <select id="bacSiId" name="bacSiId" required>
+                        <option value="">-- Chọn bác sĩ --</option>
+                        <option th:each="bs : ${bacSiList}"
+                                th:value="${bs.id}"
+                                th:selected="${don.bacSi != null and bs.id == don.bacSi.id}"
+                                th:text="${bs.hoTen}">
+                        </option>
+                    </select>
+                </div>
+
+                <div style="margin-bottom:12px">
+                    <label for="ngayKeDon">Ngày kê đơn</label>
+                    <input id="ngayKeDon" type="date" th:field="${don.ngayKeDon}" required/>
+                </div>
+
+                <div>
+                    <label for="ghiChu">Ghi chú</label>
+                    <textarea id="ghiChu" rows="3" th:field="${don.ghiChu}"></textarea>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- PANEL 2: DANH SÁCH THUỐC -->
+        <div class="panel">
+            <div class="panel-hd">
+                <span>Thuốc trong đơn</span>
+                <button type="button" class="btn btn-outline" id="btn-chon-thuoc">+ Chọn thuốc</button>
+            </div>
+
+            <div class="panel-bd">
+                <table id="tbl-ct">
+                    <thead>
+                    <tr>
+                        <th>Thuốc</th>
+                        <th width="70">SL</th>
+                        <th>Liều dùng</th>
+                        <th width="60"></th>
+                    </tr>
+                    </thead>
+
+                    <!-- tbody để trống, JS sẽ thêm dòng -->
+                    <tbody id="ct-body"></tbody>
+
+                </table>
+
+                <small style="color:#64748b">Dùng nút “Chọn thuốc” để thêm thuốc vào đơn.</small>
+            </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;margin-top:12px">
+            <a th:href="@{|/don-thuoc/${kh.id}|}" class="btn btn-outline">← Hủy</a>
+            <button type="submit" class="btn btn-primary">Lưu đơn thuốc</button>
+        </div>
+    </form>
+</div>
+
+<!-- MODAL CHỌN THUỐC -->
+<div id="modal" class="modal">
+    <div class="modal-box">
+
+        <div class="modal-hd">
+            <span>Chọn thuốc</span>
+            <button type="button" class="btn btn-outline" id="btn-close-modal">Đóng</button>
+        </div>
+
+        <div class="modal-bd">
+
+            <div style="display:flex;gap:8px;margin-bottom:12px">
+                <select id="filter-loai">
+                    <option value="">-- Loại thuốc --</option>
+                    <option th:each="loaiThuocList : ${loaiThuocList}"
+                            th:value="${loaiThuocList.id}"
+                            th:text="${loaiThuocList.tenLoaiThuoc}"></option>
+                </select>
+
+                <input id="filter-q" type="text" placeholder="Tìm theo tên thuốc..." style="flex:1"/>
+
+                <button class="btn btn-outline" id="btn-search" type="button">Lọc</button>
+            </div>
+
+            <table id="tbl-thuoc">
+                <thead>
+                <tr>
+                    <th width="40"></th>
+                    <th>Mã</th>
+                    <th>Tên thuốc</th>
+                    <th>Loại</th>
+                    <th>Đơn vị</th>
+                    <th>Tồn</th>
+                </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+
+            <div style="text-align:right;margin-top:12px">
+                <button class="btn btn-primary" id="btn-add-selected" type="button">Thêm thuốc đã chọn</button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const modal = document.getElementById('modal');
+    const btnOpen = document.getElementById('btn-chon-thuoc');
+    const btnClose = document.getElementById('btn-close-modal');
+
+    const tblThuocBody = document.querySelector('#tbl-thuoc tbody');
+    const tblCtBody = document.querySelector('#ct-body');
+
+    const filterLoai = document.getElementById('filter-loai');
+    const filterQ = document.getElementById('filter-q');
+    const btnSearch = document.getElementById('btn-search');
+    const btnAddSelected = document.getElementById('btn-add-selected');
+
+    btnOpen.onclick = () => {
+        modal.classList.add('open');
+        loadThuoc();
+    };
+
+    btnClose.onclick = () => modal.classList.remove('open');
+
+    btnSearch.onclick = () => loadThuoc();
+
+    function buildUrl() {
+        let url = "/api/thuoc?";
+        if (filterLoai.value) url += "loaiId=" + filterLoai.value + "&";
+        if (filterQ.value.trim()) url += "q=" + encodeURIComponent(filterQ.value.trim());
+        return url;
+    }
+
+    function loadThuoc() {
+        fetch(buildUrl())
+            .then(res => res.json())
+            .then(data => {
+                tblThuocBody.innerHTML = "";
+                data.forEach(t => {
+                    let tr = document.createElement("tr");
+                    tr.innerHTML = `
+                        <td><input type="checkbox" class="chk" value="${t.id}"/></td>
+                        <td>${t.maThuoc || ""}</td>
+                        <td>${t.tenThuoc}</td>
+                        <td>${t.loaiThuoc ? t.loaiThuoc.tenLoaiThuoc : ""}</td>
+                        <td>${t.donViTinh || ""}</td>
+                        <td>${t.soLuongTon || 0}</td>
+                    `;
+                    tblThuocBody.appendChild(tr);
+                });
+            });
+    }
+
+    btnAddSelected.onclick = () => {
+        const checked = tblThuocBody.querySelectorAll(".chk:checked");
+        checked.forEach(chk => {
+            const tr = chk.closest("tr");
+            const id = chk.value;
+            const ten = tr.children[2].textContent;
+            const ma = tr.children[1].textContent;
+
+            if (tblCtBody.querySelector(`input[name="thuocIds"][value="${id}"]`)) return;
+
+            const row = document.createElement("tr");
+            row.innerHTML = `
+                <td>
+                    <b>${ten}</b><br/>
+                    <small>Mã: ${ma}</small>
+                    <input type="hidden" name="thuocIds" value="${id}">
+                </td>
+                <td><input type="number" name="soLuongs" min="1" value="1" required></td>
+                <td><input type="text" name="lieuDungs" placeholder="Liều dùng..." required></td>
+                <td><button type="button" class="btn btn-outline btn-remove-row">X</button></td>
+            `;
+            tblCtBody.appendChild(row);
+        });
+
+        modal.classList.remove('open');
+    };
+
+    tblCtBody.onclick = e => {
+        if (e.target.classList.contains("btn-remove-row")) {
+            e.target.closest("tr").remove();
+        }
+    };
+</script>
+
+</body>
+</html>

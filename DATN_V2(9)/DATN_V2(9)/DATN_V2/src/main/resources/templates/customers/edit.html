@@ -1,0 +1,211 @@
+<div th:fragment="modalForm"
+     xmlns:th="http://www.thymeleaf.org"
+     lang="vi"
+     class="customer-modal">
+
+  <!-- STYLE -->
+  <style>
+    :root {
+      --line: #e5e7eb;
+      --muted: #64748b;
+      --card: #ffffff;
+      --bg: #f8fafc;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --radius: 12px;
+    }
+
+    .customer-modal {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      padding: 18px 20px 16px;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+    }
+
+    .customer-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 16px;
+    }
+
+    .form-grid .span-2 {
+      grid-column: span 2;
+    }
+
+    .form-grid label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+
+    .form-grid input,
+    .form-grid select,
+    .form-grid textarea {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      padding: 8px 10px;
+      font-size: 13px;
+      outline: none;
+      background-color: #f9fafb;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    .form-grid textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    .form-grid input:focus,
+    .form-grid select:focus,
+    .form-grid textarea:focus {
+      background-color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.25);
+    }
+
+    .dialog-actions {
+      margin-top: 6px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn.btn--primary {
+      border-radius: 999px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 18px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 25px rgba(37, 99, 235, 0.35);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+    }
+
+    .btn.btn--primary:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 14px 30px rgba(37, 99, 235, 0.4);
+    }
+
+    .btn.btn--primary:active {
+      transform: translateY(0);
+      box-shadow: 0 6px 15px rgba(37, 99, 235, 0.3);
+    }
+
+    @media (max-width: 640px) {
+      .customer-modal {
+        padding: 14px 12px;
+        border-radius: 10px;
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .form-grid .span-2 {
+        grid-column: span 1;
+      }
+      .dialog-actions .btn.btn--primary {
+        width: 100%;
+      }
+    }
+  </style>
+
+  <!-- FORM -->
+  <form th:action="@{|/khach-hang/${id}|}" method="post" class="customer-form">
+    <input type="hidden" name="_method" value="put"/>
+
+    <div class="form-grid">
+
+      <div>
+        <label>Họ tên *</label>
+        <input type="text" name="hoTen" required th:value="${req.hoTen}"/>
+      </div>
+
+      <div>
+        <label>SĐT *</label>
+        <input type="text" name="soDienThoai" required maxlength="15"
+               th:value="${req.soDienThoai}"/>
+      </div>
+
+      <div>
+        <label>Giới tính</label>
+        <select name="gioiTinh">
+          <option value="">-- Chọn --</option>
+          <option value="Nam"  th:selected="${req.gioiTinh == 'Nam'}">Nam</option>
+          <option value="Nữ"   th:selected="${req.gioiTinh == 'Nữ'}">Nữ</option>
+          <option value="Khác" th:selected="${req.gioiTinh == 'Khác'}">Khác</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Ngày sinh</label>
+        <input type="date" name="ngaySinh"
+               th:value="${req.ngaySinh != null ? #temporals.format(req.ngaySinh,'yyyy-MM-dd') : ''}"/>
+      </div>
+
+      <div class="span-2">
+        <label>Địa chỉ</label>
+        <input type="text" name="diaChi" th:value="${req.diaChi}"/>
+      </div>
+
+      <div>
+        <label>Nghề nghiệp</label>
+        <input type="text" name="ngheNghiep" th:value="${req.ngheNghiep}"/>
+      </div>
+
+      <div>
+        <label>Email</label>
+        <input type="email" name="email" th:value="${req.email}"/>
+      </div>
+
+      <div>
+        <label>CCCD</label>
+        <input type="text" name="cccd" th:value="${req.cccd}"/>
+      </div>
+
+      <div>
+        <label>Người tạo hồ sơ</label>
+        <select name="idNhanSuTao">
+          <option value="">-- Không chọn --</option>
+          <option th:each="ns : ${nhanSuList}"
+                  th:value="${ns.id}"
+                  th:text="${ns.hoTen}"
+                  th:selected="${req.idNhanSuTao != null and req.idNhanSuTao == ns.id}">
+          </option>
+        </select>
+      </div>
+
+      <div class="span-2">
+        <label>Tiền sử bệnh</label>
+        <textarea name="tienSuBenh" rows="3"
+                  th:text="${req.tienSuBenh}"></textarea>
+      </div>
+
+      <div class="span-2">
+        <label>Ghi chú</label>
+        <textarea name="ghiChu" rows="3"
+                  th:text="${req.ghiChu}"></textarea>
+      </div>
+
+    </div>
+
+    <div class="dialog-actions">
+      <button type="submit" class="btn btn--primary">Cập nhật</button>
+    </div>
+  </form>
+
+</div>

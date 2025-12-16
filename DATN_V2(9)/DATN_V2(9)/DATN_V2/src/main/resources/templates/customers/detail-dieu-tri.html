@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8"/>
+    <title th:text="|Khám & Điều trị – ${kh.hoTen}|">Khám & Điều trị</title>
+
+    <!-- CSS chung của trang khách hàng -->
+    <link rel="stylesheet" th:href="@{/css/customer-detail.css}"/>
+
+    <!-- CSS cũ của màn khám & điều trị (nếu có) -->
+    <link rel="stylesheet" th:href="@{/css/lankham.css}"/>
+
+    <style>
+        :root{--line:#e5e7eb;--muted:#64748b;--card:#fff}
+        .wrap{padding:16px}
+        .panel{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:16px}
+        .panel-hd{display:flex;justify-content:space-between;align-items:center;padding:12px 14px}
+        .panel-bd{padding:0 14px 12px}
+        .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:10px 0 14px}
+        .card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff}
+        .card h4{margin:0 0 6px;font-size:13px;color:#64748b}
+        .card .v{font-size:18px;font-weight:700}
+        .grid{width:100%;border-collapse:separate;border-spacing:0}
+        .grid thead th{background:#f3f4f6;text-align:left;padding:12px 14px;font-weight:700;border-top:1px solid var(--line)}
+        .grid tbody td{padding:12px 14px;border-top:1px solid var(--line)}
+        .empty{padding:12px;text-align:center;color:#6b7280}
+        .btn{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;text-decoration:none}
+        .btn--primary{background:#2563eb;border-color:#2563eb;color:#fff}
+        .page-index{min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:10px;background:#fff}
+        .list-footer{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+        .icon-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border:1px solid var(--line);border-radius:10px;background:#fff}
+
+        /* MODAL */
+        .modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;z-index:60;}
+        .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:61;}
+        .modal.open,.modal-overlay.open{display:flex}
+        .modal-card{width:min(1000px,96vw);height:min(88vh,760px);background:#fff;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.2);display:flex;flex-direction:column;overflow:hidden;}
+        .modal-hd{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line);}
+        .modal-tt{margin:0;font-size:18px;font-weight:700}
+        .modal-bd{padding:14px 18px;overflow:auto}
+        .modal-ft{display:flex;gap:10px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--line);background:#fafafa}
+        .modal-close{border:none;background:#eef2ff;border-radius:8px;padding:6px 10px;cursor:pointer}
+        .spinner{width:24px;height:24px;border:3px solid #e5e7eb;border-top-color:#60a5fa;border-radius:50%;animation:sp .9s linear infinite;margin:24px auto}
+        @keyframes sp{to{transform:rotate(360deg)}}
+        .modal-bd h3.form-title-hidden{display:none}
+    </style>
+</head>
+<body>
+<div class="page page--customer-detail">
+
+    <!-- HEADER + NAV -->
+    <div th:replace="~{app/customer-detail-nav :: customer-detail-nav(${kh}, ${tab})}"></div>
+
+    <main class="wrap">
+        <h2 th:text="|Khám & Điều trị – ${kh.hoTen}|">Khám & Điều trị</h2>
+
+        <!-- PANEL 1: KHÁM & CHẨN ĐOÁN -->
+        <section class="panel">
+            <div class="panel-hd">
+                <h3 style="margin:0">Khám &amp; chẩn đoán</h3>
+
+                <a class="btn btn--primary"
+                   th:href="@{/lan-kham/new(
+                        khId=${kh.id},
+                        redirect=${'/khach-hang/' + kh.id + '?tab=dieu-tri'}
+                   )}"
+                   data-modal data-title="Thêm lần khám">
+                    Thêm lần khám
+                </a>
+            </div>
+
+            <div class="panel-bd">
+                <table class="grid">
+                    <thead>
+                    <tr>
+                        <th style="width:140px">Ngày khám</th>
+                        <th>Người khám</th>
+                        <th>Nội dung</th>
+                        <th>Chẩn đoán</th>
+                        <th>Kế hoạch điều trị</th>
+                        <th style="width:140px">Sửa/Xoá</th>
+                    </tr>
+                    </thead>
+                    <tbody th:if="${lkPage != null and lkPage.totalElements > 0}">
+                    <tr th:each="it : ${lkPage.content}">
+                        <td th:text="${#temporals.format(it.ngayKham,'dd/MM/yyyy HH:mm')}">-</td>
+                        <td th:text="${it.nhanSu != null ? it.nhanSu.hoTen : '-'}">-</td>
+                        <td th:text="${it.noiDungKham}">-</td>
+                        <td th:text="${it.chanDoan}">-</td>
+                        <td th:text="${it.keHoachDieuTri}">-</td>
+                        <td>
+                            <a class="icon-btn" title="Sửa"
+                               th:href="@{/lan-kham/{id}/edit(
+                                    id=${it.id},
+                                    khId=${kh.id},
+                                    redirect=${'/khach-hang/' + kh.id + '?tab=dieu-tri'}
+                               )}"
+                               data-modal data-title="Sửa lần khám">✎</a>
+
+                            <form th:action="@{/lan-kham/{id}/delete(id=${it.id})}"
+                                  method="post" class="inline"
+                                  onsubmit="return confirm('Xoá lần khám này?')">
+                                <input type="hidden" name="redirect"
+                                       th:value="${'/khach-hang/' + kh.id + '?tab=dieu-tri'}"/>
+                                <input type="hidden" th:if="${_csrf != null}"
+                                       th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                <button type="submit" class="btn" title="Xoá">🗑</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                    <tbody th:if="${lkPage == null or lkPage.totalElements == 0}">
+                    <tr>
+                        <td colspan="6" class="empty">Chưa có lần khám.</td>
+                    </tr>
+                    </tbody>
+                </table>
+
+                <div class="list-footer" th:if="${lkPage != null and lkPage.totalPages > 1}">
+                    <div>
+                        <span th:text="${lkPage.number * lkPage.size + (lkPage.totalElements > 0 ? 1 : 0)}">1</span>–
+                        <span th:text="${lkPage.number * lkPage.size + lkPage.numberOfElements}">10</span> /
+                        <span th:text="${lkPage.totalElements}">0</span> bản ghi
+                    </div>
+                    <div>
+                        <a class="btn" th:if="${lkPage.hasPrevious()}"
+                           th:href="@{/khach-hang/{id}(
+                                id=${kh.id},
+                                tab='dieu-tri',
+                                pageKham=${lkPage.number-1},
+                                pageDieuTri=${pageDieuTri}
+                           )}">‹</a>
+                        <span class="page-index" th:text="${lkPage.number + 1}">1</span>
+                        <a class="btn" th:if="${lkPage.hasNext()}"
+                           th:href="@{/khach-hang/{id}(
+                                id=${kh.id},
+                                tab='dieu-tri',
+                                pageKham=${lkPage.number+1},
+                                pageDieuTri=${pageDieuTri}
+                           )}">›</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PANEL 2: ĐIỀU TRỊ -->
+        <section class="panel">
+            <div class="panel-hd">
+                <h3 style="margin:0">Điều trị</h3>
+
+                <!-- Thêm thủ thuật -->
+                <a class="btn btn--primary"
+                   th:href="@{/dieu-tri/new(
+                        khId=${kh.id},
+                        redirect=${'/khach-hang/' + kh.id + '?tab=dieu-tri'}
+                   )}"
+                   data-modal data-title="Thêm thủ thuật">
+                    Thêm thủ thuật
+                </a>
+            </div>
+
+            <!-- Thống kê tổng tiền -->
+            <div class="cards" th:if="${tong != null}">
+                <div class="card">
+                    <h4>Tổng tiền điều trị</h4>
+                    <div class="v"
+                         th:text="${#numbers.formatDecimal(tong.tongDieuTri,0,'COMMA',0,'POINT')}">0</div>
+                </div>
+                <div class="card">
+                    <h4>Tổng tiền giảm giá</h4>
+                    <div class="v"
+                         th:text="${#numbers.formatDecimal(tong.tongGiamGia,0,'COMMA',0,'POINT')}">0</div>
+                </div>
+                <div class="card">
+                    <h4>Tổng tiền sau giảm giá</h4>
+                    <div class="v"
+                         th:text="${#numbers.formatDecimal(tong.phaiThanhToan,0,'COMMA',0,'POINT')}">0</div>
+                </div>
+                <div class="card">
+                    <h4>Đã điều trị</h4>
+                    <div class="v"
+                         th:text="${#numbers.formatDecimal(tong.daThanhToan,0,'COMMA',0,'POINT')}">0</div>
+                </div>
+            </div>
+
+            <div class="panel-bd">
+                <table class="grid">
+                    <thead>
+                    <tr>
+                        <th style="width:120px">Ngày điều trị</th>
+                        <th>Răng số</th>
+                        <th>Tên thủ thuật</th>
+                        <th>Nội dung thủ thuật</th>
+                        <th>Bác sĩ</th>
+                        <th>Trợ thủ</th>
+                        <th style="width:100px">SL</th>
+                        <th style="width:120px">Đơn giá</th>
+                        <th style="width:120px">Thành tiền</th>
+                        <th style="width:120px">Giảm giá</th>
+                        <th style="width:120px">Tổng chi phí</th>
+                        <th style="width:120px">Trạng thái</th>
+                        <th style="width:90px">Sửa/Xóa</th>
+                    </tr>
+                    </thead>
+                    <tbody th:if="${dtPage != null and dtPage.totalElements > 0}">
+                    <tr th:each="d : ${dtPage.content}">
+                        <td th:text="${#temporals.format(d.ngayDieuTri,'dd/MM/yyyy')}">-</td>
+                        <td th:text="${d.rangSo}">-</td>
+                        <td th:text="${d.dichVu.tenDichVu}">-</td>
+                        <td th:text="${d.noiDung}">-</td>
+                        <td th:text="${d.bacSi.hoTen}">-</td>
+                        <td th:text="${d.troThu != null ? d.troThu.hoTen : '-'}">-</td>
+                        <td th:text="${d.soLuong}">1</td>
+                        <td th:text="${#numbers.formatDecimal(d.donGia,0,'COMMA',0,'POINT')}">0</td>
+                        <td th:text="${#numbers.formatDecimal(d.thanhTien,0,'COMMA',0,'POINT')}">0</td>
+                        <td th:text="${#numbers.formatDecimal(d.giamGia,0,'COMMA',0,'POINT')}">0</td>
+                        <td th:text="${#numbers.formatDecimal(d.thanhTien,0,'COMMA',0,'POINT')}">0</td>
+                        <td th:text="${d.trangThai}">-</td>
+                        <td>
+                            <!-- Sửa: popup -->
+                            <a class="btn"
+                               th:href="@{/dieu-tri/{id}/edit(
+                                    id=${d.id},
+                                    redirect=${'/khach-hang/' + kh.id + '?tab=dieu-tri'}
+                               )}"
+                               data-modal data-title="Sửa thủ thuật">✎</a>
+
+                            <!-- Xoá -->
+                            <form th:action="@{/dieu-tri/{id}/delete(id=${d.id})}"
+                                  method="post"
+                                  class="inline"
+                                  onsubmit="return confirm('Xoá mục điều trị này?')">
+                                <input type="hidden" name="khId" th:value="${kh.id}"/>
+                                <input type="hidden" name="redirect"
+                                       th:value="${'/khach-hang/' + kh.id + '?tab=dieu-tri'}"/>
+                                <input type="hidden" th:if="${_csrf != null}"
+                                       th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                <button class="btn">🗑</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                    <tbody th:if="${dtPage == null || dtPage.totalElements == 0}">
+                    <tr>
+                        <td colspan="13" class="empty">Chưa có mục điều trị.</td>
+                    </tr>
+                    </tbody>
+                </table>
+
+                <div class="list-footer" th:if="${dtPage != null && dtPage.totalPages > 1}">
+                    <div>
+                        <span th:text="${dtPage.number * dtPage.size + (dtPage.totalElements > 0 ? 1 : 0)}">1</span>–
+                        <span th:text="${dtPage.number * dtPage.size + dtPage.numberOfElements}">10</span> /
+                        <span th:text="${dtPage.totalElements}">0</span> bản ghi
+                    </div>
+                    <div>
+                        <a class="btn" th:if="${dtPage.hasPrevious()}"
+                           th:href="@{/khach-hang/{id}(
+                                id=${kh.id},
+                                tab='dieu-tri',
+                                pageKham=${pageKham},
+                                pageDieuTri=${dtPage.number-1}
+                           )}">‹</a>
+                        <span class="page-index" th:text="${dtPage.number + 1}">1</span>
+                        <a class="btn" th:if="${dtPage.hasNext()}"
+                           th:href="@{/khach-hang/{id}(
+                                id=${kh.id},
+                                tab='dieu-tri',
+                                pageKham=${pageKham},
+                                pageDieuTri=${dtPage.number+1}
+                           )}">›</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL -->
+    <div id="modal-overlay" class="modal-overlay"></div>
+    <div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-card">
+            <div class="modal-hd">
+                <h3 id="modal-title" class="modal-tt">Biểu mẫu</h3>
+                <button type="button" id="modal-close" class="modal-close">✕</button>
+            </div>
+            <div id="modal-body" class="modal-bd">
+                <div class="spinner"></div>
+            </div>
+            <div class="modal-ft" style="display:none"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Mở modal bằng AJAX khi click a[data-modal]
+    (function () {
+        const overlay = document.getElementById('modal-overlay');
+        const modal   = document.getElementById('modal');
+        const body    = document.getElementById('modal-body');
+        const titleEl = document.getElementById('modal-title');
+        const closeBtn= document.getElementById('modal-close');
+
+        function openModal(url, title){
+            overlay.classList.add('open');
+            modal.classList.add('open');
+            if (title) titleEl.textContent = title;
+            body.innerHTML = '<div class="spinner"></div>';
+            fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' }})
+                .then(r => r.text())
+                .then(html => { body.innerHTML = html; })
+                .catch(() => { body.innerHTML = '<p style="color:#ef4444">Không tải được nội dung.</p>'; });
+        }
+        function closeModal(){
+            overlay.classList.remove('open');
+            modal.classList.remove('open');
+            body.innerHTML = '';
+        }
+
+        document.addEventListener('click', function(e){
+            const a = e.target.closest('a[data-modal]');
+            if(!a) return;
+            e.preventDefault();
+            openModal(a.getAttribute('href'), a.dataset.title || '');
+        });
+
+        closeBtn.addEventListener('click', closeModal);
+        overlay.addEventListener('click', closeModal);
+        document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') closeModal(); });
+    })();
+</script>
+</body>
+</html>

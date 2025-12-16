@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Quản lý lịch hẹn</title>
+    <link rel="stylesheet" th:href="@{/css/lichhen.css}"/>
+</head>
+<body>
+<main class="lk-wrap">
+
+    <!-- ============== HEADER ============== -->
+    <section class="cal-wrap">
+        <div class="cal-header">
+            <div class="cal-header-left">
+                <div class="cal-title">Lịch hẹn</div>
+
+                <!-- Tabs Ngày / Tuần / Tháng -->
+                <div class="cal-tabs">
+                    <a class="cal-tab"
+                       th:classappend="${calendarMode == 'day'} ? ' cal-tab--active' : ''"
+                       th:href="@{|/lich-hen?mode=list&calendarMode=day&date=${selectedDate}|}">
+                        Ngày
+                    </a>
+                    <a class="cal-tab"
+                       th:classappend="${calendarMode == 'week'} ? ' cal-tab--active' : ''"
+                       th:href="@{|/lich-hen?mode=list&calendarMode=week&date=${selectedDate}|}">
+                        Tuần
+                    </a>
+                    <a class="cal-tab"
+                       th:classappend="${calendarMode == 'month'} ? ' cal-tab--active' : ''"
+                       th:href="@{|/lich-hen?mode=list&calendarMode=month&date=${selectedDate}|}">
+                        Tháng
+                    </a>
+                </div>
+            </div>
+
+            <!-- Toggle Lịch / Danh sách + Date nav -->
+            <div style="display:flex;align-items:center;gap:12px">
+                <div class="lk-viewtoggle">
+                    <a class="vt-btn"
+                       th:href="@{|/lich-hen?mode=calendar&calendarMode=${calendarMode}&date=${selectedDate}|}">
+                        Lịch
+                    </a>
+                    <a class="vt-btn vt-btn--active"
+                       th:href="@{|/lich-hen?mode=list&calendarMode=${calendarMode}&date=${selectedDate}|}">
+                        Danh sách
+                    </a>
+                </div>
+
+                <div class="cal-date-nav">
+                    <button class="cal-nav-btn" type="button" onclick="shiftCalendar(-1)">‹</button>
+                    <input class="cal-date-input" type="date"
+                           th:value="${selectedDate}"
+                           onchange="onChangeCalendarDate(this.value)"/>
+                    <button class="cal-nav-btn" type="button" onclick="shiftCalendar(1)">›</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============== METRICS ============== -->
+        <div class="lk-metrics lk-metrics--compact">
+            <div class="metric">
+                <div class="metric__label">Tổng lịch hẹn</div>
+                <div class="metric__value" th:text="${totalCount}">0</div>
+            </div>
+            <div class="metric">
+                <div class="metric__label">Chưa đến</div>
+                <div class="metric__value" th:text="${chuaDenCount}">0</div>
+            </div>
+            <div class="metric">
+                <div class="metric__label">Đã đến</div>
+                <div class="metric__value" th:text="${daDenCount}">0</div>
+            </div>
+            <div class="metric">
+                <div class="metric__label">Đang khám</div>
+                <div class="metric__value" th:text="${dieuTriCount}">0</div>
+            </div>
+            <div class="metric">
+                <div class="metric__label">Hoàn thành</div>
+                <div class="metric__value" th:text="${hoanThanhCount}">0</div>
+            </div>
+            <div class="metric">
+                <div class="metric__label">Hủy lịch</div>
+                <div class="metric__value" th:text="${huyCount}">0</div>
+            </div>
+            <div class="metric">
+                <div class="metric__label">Hẹn lại sau</div>
+                <div class="metric__value" th:text="${henLaiCount}">0</div>
+            </div>
+            <div class="metric">
+                <div class="metric__label">Vắng mặt</div>
+                <div class="metric__value" th:text="${khongDenCount}">0</div>
+            </div>
+        </div>
+
+        <!-- ============== TOOLBAR ============== -->
+        <div class="lk-toolbar">
+            <!-- Search -->
+            <form class="lk-search" th:action="@{/lich-hen}" method="get">
+                <span style="font-size:16px;opacity:.6">🔍</span>
+                <input type="text" name="keyword"
+                       placeholder="Tìm kiếm theo mã hồ sơ, họ tên, số điện thoại"
+                       th:value="${filter != null ? filter.keyword : ''}">
+                <input type="hidden" name="mode" value="list"/>
+                <input type="hidden" name="calendarMode" th:value="${calendarMode}"/>
+                <input type="hidden" name="date" th:value="${selectedDate}"/>
+                <input type="hidden" name="trangThai"
+                       th:value="${filter != null ? filter.trangThai : ''}"/>
+            </form>
+
+            <!-- Chỉ giữ nút Thêm lịch hẹn -->
+            <div class="lk-actions">
+                <a class="btn btn--primary" th:href="@{/lich-hen/create}">
+                    + Thêm lịch hẹn
+                </a>
+            </div>
+        </div>
+
+        <!-- ============== TABLE DANH SÁCH ============== -->
+        <div class="lk-tablewrap">
+            <table class="lk-table">
+                <thead>
+                <tr>
+                    <th>Thời gian</th>
+                    <th>Khung giờ</th>
+                    <th>Họ và tên</th>
+                    <th>Số điện thoại</th>
+                    <th>Dịch vụ</th>
+                    <th>Bác sĩ</th>
+                    <th>Nội dung</th>
+                    <th>Trạng thái</th>
+                    <th class="th-actions">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${pageData == null or pageData.empty}">
+                    <td colspan="9" class="empty">Không có lịch hẹn nào.</td>
+                </tr>
+
+                <tr th:each="ev : ${pageData.content}">
+
+                    <td th:text="${#temporals.format(ev.thoiGianBatDau,'dd/MM/yyyy')}">23/11/2025</td>
+                    <td th:text="|${#temporals.format(ev.thoiGianBatDau,'HH:mm')} - ${#temporals.format(ev.thoiGianKetThuc,'HH:mm')}|">
+                        14:45 - 15:00
+                    </td>
+                    <td>
+                        <a th:href="@{|/khach-hang/${ev.khachHang.id}|}"
+                           class="link"
+                           th:text="${ev.khachHang != null ? ev.khachHang.hoTen : 'Khách lẻ'}">
+                            Khách
+                        </a>
+                    </td>
+                    <td th:text="${ev.khachHang != null ? ev.khachHang.soDienThoai : ''}">09xxxxxxx</td>
+                    <td th:text="${ev.dichVu != null ? ev.dichVu.tenDichVu : ''}">Tư vấn</td>
+                    <td th:text="${ev.bacSi != null ? ev.bacSi.hoTen : 'Chưa chỉ định'}">Bác sĩ</td>
+                    <td th:text="${ev.noiDung}">Nội dung</td>
+
+                    <!-- ===== CỘT TRẠNG THÁI: COMBOBOX 4 TRẠNG THÁI ===== -->
+                    <td>
+                        <!-- 4 trạng thái được phép đổi bằng combobox -->
+                        <div th:if="${ev.trangThai == 'Chưa đến'
+                or ev.trangThai == 'Đã đến'
+                or ev.trangThai == 'Đã hủy'
+                or ev.trangThai == 'Hẹn lại'}">
+
+                            <select class="status-select"
+                                    th:attr="data-id=${ev.id},
+                         data-old=${ev.trangThai},
+                         data-name=${ev.khachHang != null ? ev.khachHang.hoTen : 'Khách lẻ'},
+                         data-start=${#temporals.format(ev.thoiGianBatDau,'yyyy-MM-dd''T''HH:mm:ss')},
+                         data-end=${#temporals.format(ev.thoiGianKetThuc,'yyyy-MM-dd''T''HH:mm:ss')}"
+                                    onchange="onChangeStatusSelect(this)">
+
+                                <!-- Chưa đến: luôn cho phép chọn -->
+                                <option value="Chưa đến"
+                                        th:selected="${ev.trangThai == 'Chưa đến'}">
+                                    Chưa đến
+                                </option>
+
+                                <!-- Đã đến:
+                                     - Bị disable nếu lịch đã HỦY hoặc HẸN LẠI -->
+                                <option value="Đã đến"
+                                        th:selected="${ev.trangThai == 'Đã đến'}"
+                                        th:disabled="${ev.trangThai == 'Đã hủy' or ev.trangThai == 'Hẹn lại'}">
+                                    Đã đến
+                                </option>
+
+                                <!-- Hủy lịch hẹn:
+                                     - Bị disable nếu:
+                                         + hiện đang ĐÃ ĐẾN
+                                         + hoặc lịch đã HỦY / HẸN LẠI (chế độ khóa, chỉ cho quay về 'Chưa đến') -->
+                                <option value="Đã hủy"
+                                        th:selected="${ev.trangThai == 'Đã hủy'}"
+                                        th:disabled="${ev.trangThai == 'Đã đến'
+                                 or ev.trangThai == 'Đã hủy'
+                                 or ev.trangThai == 'Hẹn lại'}">
+                                    Hủy lịch hẹn
+                                </option>
+
+                                <!-- Hẹn lại:
+                                     - Bị disable nếu:
+                                         + hiện đang ĐÃ ĐẾN
+                                         + hoặc lịch đã HỦY / HẸN LẠI -->
+                                <option value="Hẹn lại"
+                                        th:selected="${ev.trangThai == 'Hẹn lại'}"
+                                        th:disabled="${ev.trangThai == 'Đã đến'
+                                 or ev.trangThai == 'Đã hủy'
+                                 or ev.trangThai == 'Hẹn lại'}">
+                                    Hẹn lại
+                                </option>
+                            </select>
+                        </div>
+
+                        <!-- Các trạng thái khác vẫn hiển thị badge như cũ -->
+                        <div th:unless="${ev.trangThai == 'Chưa đến'
+                    or ev.trangThai == 'Đã đến'
+                    or ev.trangThai == 'Đã hủy'
+                    or ev.trangThai == 'Hẹn lại'}">
+        <span class="badge"
+              th:classappend="${
+                  ev.trangThai == 'Hoàn thành' ? ' badge--success' :
+                  (ev.trangThai == 'Đã hủy' ? ' badge--danger' :
+                  (ev.trangThai == 'Đang khám' ? ' badge--exam' :
+                  (ev.trangThai == 'Chưa đến' ? ' badge--warn' :
+                  (ev.trangThai == 'Hẹn lại' ? ' badge--reschedule' :
+                  (ev.trangThai == 'Đã đến' ? ' badge--info' :
+                  (ev.trangThai == 'Vắng mặt' ? ' badge--danger' : ' badge--muted'))))))}">
+            <span th:text="${ev.trangThai}">Chờ xác nhận</span>
+        </span>
+                        </div>
+                    </td>
+
+
+                    <!-- Thao tác -->
+                    <td class="td-actions">
+                        <!-- duyệt nhanh khi trạng thái = Chờ xác nhận -->
+                        <span th:if="${ev.trangThai == 'Chờ xác nhận'}" class="approve-group">
+                            <button type="button" class="iconbtn iconbtn--approve"
+                                    title="Xác nhận (chuyển sang Chưa đến)"
+                                    th:onclick="|updateStatusInline(${ev.id}, 'Chưa đến')|">
+                                ✔
+                            </button>
+                            <button type="button" class="iconbtn iconbtn--reject"
+                                    title="Hủy lịch hẹn này"
+                                    th:onclick="|updateStatusInline(${ev.id}, 'Đã hủy')|">
+                                ✖
+                            </button>
+                        </span>
+
+                        <a class="iconbtn" th:href="@{|/lich-hen/${ev.id}|}" title="Xem chi tiết / Sửa">
+                            🔍
+                        </a>
+                        <button class="iconbtn" type="button"
+                                th:onclick="|if(confirm('Bạn chắc chắn muốn xóa lịch hẹn này?')){window.location.href='/lich-hen/${ev.id}/delete';}|"
+                                title="Xóa">
+                            🗑
+                        </button>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ============== PHÂN TRANG ============== -->
+        <div class="lk-pager" th:if="${pageData != null and pageData.totalPages > 0}">
+            <div class="pager-left">
+                <span th:text="|${pageData.number + 1} / ${pageData.totalPages}|">1/1</span>
+                &nbsp;|&nbsp;
+                <span th:text="|${pageData.totalElements} bản ghi|">1 bản ghi</span>
+            </div>
+
+            <div class="pager-mid">
+                <a th:if="${!pageData.first}"
+                   th:href="@{|/lich-hen?mode=list&calendarMode=${calendarMode}&date=${selectedDate}&page=${pageData.number - 1}|}"
+                   class="btn btn--ghost">&lt;</a>
+                <span class="page-now" th:text="${pageData.number + 1}">1</span>
+                <a th:if="${!pageData.last}"
+                   th:href="@{|/lich-hen?mode=list&calendarMode=${calendarMode}&date=${selectedDate}&page=${pageData.number + 1}|}"
+                   class="btn btn--ghost">&gt;</a>
+            </div>
+
+            <div class="pager-right">
+                <span th:text="|${pageData.size} / trang|">25 / trang</span>
+            </div>
+        </div>
+
+    </section>
+</main>
+
+<!-- Nhúng popup hủy / hẹn lại -->
+<div th:replace="lichhen/popup-lichhen :: cancelAndRescheduleModals"></div>
+
+<!-- JS riêng cho LIST VIEW -->
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    const calendarMode    = /*[[${calendarMode}]]*/ 'day';
+    const selectedDateStr = /*[[${selectedDate}]]*/ '2025-11-21';
+
+    /** Gán class màu theo trạng thái cho combobox */
+    function applyStatusSelectColor(sel){
+        if(!sel) return;
+        const st = sel.value;
+
+        sel.classList.remove(
+            'status-select--chua-den',
+            'status-select--da-den',
+            'status-select--huy',
+            'status-select--hen-lai'
+        );
+
+        if(st === 'Chưa đến'){
+            sel.classList.add('status-select--chua-den');
+        }else if(st === 'Đã đến'){
+            sel.classList.add('status-select--da-den');
+        }else if(st === 'Đã hủy'){
+            sel.classList.add('status-select--huy');
+        }else if(st === 'Hẹn lại'){
+            sel.classList.add('status-select--hen-lai');
+        }
+    }
+
+    /** Đổi trạng thái bằng combobox trong bảng */
+    function onChangeStatusSelect(sel){
+        const selectedOption = sel.options[sel.selectedIndex];
+
+        // Nếu option đang chọn bị disable -> không cho đổi
+        if (selectedOption && selectedOption.disabled) {
+            const oldStatus = sel.getAttribute('data-old') || '';
+            sel.value = oldStatus;
+            if (typeof applyStatusSelectColor === 'function') {
+                applyStatusSelectColor(sel);
+            }
+            return;
+        }
+
+        const id        = sel.getAttribute('data-id');
+        const oldStatus = sel.getAttribute('data-old') || '';
+        const newStatus = sel.value;
+
+        if (!id) return;
+
+        // không đổi gì
+        if (!newStatus || newStatus === oldStatus){
+            sel.value = oldStatus;
+            if (typeof applyStatusSelectColor === 'function') {
+                applyStatusSelectColor(sel);
+            }
+            return;
+        }
+
+        // ======= Trường hợp HỦY / HẸN LẠI: mở popup lý do =======
+        if (newStatus === 'Đã hủy' || newStatus === 'Hẹn lại'){
+
+            // revert về trạng thái cũ, chỉ đổi UI sau khi popup confirm xong
+            sel.value = oldStatus;
+            if (typeof applyStatusSelectColor === 'function') {
+                applyStatusSelectColor(sel);
+            }
+
+            const name  = sel.getAttribute('data-name')  || 'Khách lẻ';
+            const start = sel.getAttribute('data-start');
+            const end   = sel.getAttribute('data-end');
+
+            const ev = {
+                id:   id,
+                ten:  name,
+                start: start ? new Date(start) : null,
+                end:   end   ? new Date(end)   : null
+            };
+
+            if (newStatus === 'Đã hủy'){
+                if (typeof window.lhOpenCancelModal === 'function'){
+                    window.lhOpenCancelModal(ev);
+                }else{
+                    alert('Không tìm thấy popup hủy lịch. Kiểm tra lại th:replace popup-lichhen.');
+                }
+            }else{ // Hẹn lại
+                if (typeof window.lhOpenRescheduleModal === 'function'){
+                    window.lhOpenRescheduleModal(ev);
+                }else{
+                    alert('Không tìm thấy popup hẹn lại. Kiểm tra lại th:replace popup-lichhen.');
+                }
+            }
+            return;
+        }
+
+        // ======= Các trạng thái khác (Chưa đến / Đã đến) -> gọi ajax trực tiếp =======
+        if (typeof applyStatusSelectColor === 'function') {
+            applyStatusSelectColor(sel);
+        }
+
+        fetch('/lich-hen/' + id + '/status-ajax', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'},
+            body: new URLSearchParams({status: newStatus})
+        })
+            .then(r => r.json())
+            .then(data => {
+                if (data && data.success){
+                    window.location.reload();
+                } else {
+                    alert(data && data.message ? data.message : 'Không thể cập nhật trạng thái');
+                    sel.value = oldStatus;
+                    if (typeof applyStatusSelectColor === 'function') {
+                        applyStatusSelectColor(sel);
+                    }
+                }
+            })
+            .catch(() => {
+                alert('Lỗi mạng, không thể cập nhật trạng thái.');
+                sel.value = oldStatus;
+                if (typeof applyStatusSelectColor === 'function') {
+                    applyStatusSelectColor(sel);
+                }
+            });
+    }
+
+    /** Dùng cho nút duyệt nhanh + nút hủy trong cột thao tác (giữ nguyên) */
+    function updateStatusInline(id, status){
+        if(status === 'Đã hủy'){
+            if(!confirm('Bạn chắc chắn muốn hủy lịch hẹn này?')) return;
+        }
+        fetch('/lich-hen/' + id + '/status-ajax', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'},
+            body: new URLSearchParams({status})
+        })
+            .then(r => r.json())
+            .then(data => {
+                if(data && data.success){
+                    window.location.reload();
+                }else{
+                    alert(data && data.message ? data.message : 'Không thể cập nhật trạng thái');
+                }
+            })
+            .catch(() => alert('Lỗi mạng, không thể cập nhật trạng thái.'));
+    }
+
+    /** Điều hướng bằng 2 nút ‹ › */
+    function shiftCalendar(offset){
+        let d = new Date(selectedDateStr);
+        if(calendarMode === 'week'){
+            d.setDate(d.getDate() + offset*7);
+        }else if(calendarMode === 'month'){
+            d.setMonth(d.getMonth() + offset);
+        }else{
+            d.setDate(d.getDate() + offset);
+        }
+        const newDate = d.toISOString().slice(0,10);
+        window.location.href = `/lich-hen?mode=list&calendarMode=${calendarMode}&date=${newDate}`;
+    }
+
+    /** Điều hướng khi đổi ngày trong input date */
+    function onChangeCalendarDate(value){
+        if(!value) return;
+        window.location.href = `/lich-hen?mode=list&calendarMode=${calendarMode}&date=${value}`;
+    }
+
+    // Sau khi DOM load, gán màu cho tất cả combobox trạng thái
+    document.addEventListener('DOMContentLoaded', function (){
+        document.querySelectorAll('.status-select').forEach(applyStatusSelectColor);
+    });
+    /*]]>*/
+</script>
+
+</body>
+</html>

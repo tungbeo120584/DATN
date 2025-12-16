@@ -1,0 +1,101 @@
+<!-- src/main/resources/templates/fragments/customer-detail-nav.html -->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="vi">
+<body>
+<div th:fragment="customer-detail-nav(kh, tab)">
+
+    <header class="customer-header">
+        <div class="customer-header-top">
+            <div class="customer-title-wrap">
+                <!-- nút quay lại danh sách khách hàng -->
+                <a th:href="@{/khach-hang}" class="customer-back">←</a>
+                <h1 class="customer-name" th:text="${kh.hoTen}">Họ tên</h1>
+            </div>
+
+            <div class="btnbar">
+                <!-- Nút đặt lịch: cho ADMIN, BÁC SĨ, LỄ TÂN, TRỢ THỦ -->
+                <a class="btn btn--primary"
+                   th:if="${kh.soDienThoai != null}"
+                   th:href="@{|/dat-lich?phone=${kh.soDienThoai}|}"
+                   sec:authorize="hasAnyRole('ADMIN','DOCTOR','RECEPTIONIST','ASSISTANT')">
+                    📅 Đặt lịch
+                </a>
+                <a class="btn btn--primary"
+                   th:unless="${kh.soDienThoai != null}"
+                   th:href="@{/dat-lich}"
+                   sec:authorize="hasAnyRole('ADMIN','DOCTOR','RECEPTIONIST','ASSISTANT')">
+                    📅 Đặt lịch
+                </a>
+
+                <!-- Nút xem thanh toán theo khách: chỉ ADMIN + LỄ TÂN -->
+                <a class="btn btn--ghost"
+                   th:href="@{|/khach-hang/${kh.id}/thanh-toan|}"
+                   sec:authorize="hasAnyRole('ADMIN','RECEPTIONIST')">
+                    🧾 Thanh toán
+                </a>
+            </div>
+        </div>
+
+        <!-- NAV TAB -->
+        <nav class="customer-nav">
+            <div class="customer-nav-inner">
+                <!-- Tổng quan: ai vào được khách hàng đều xem được -->
+                <a th:href="@{/khach-hang/{id}(id=${kh.id},tab='overview')}"
+                   class="customer-nav-link"
+                   th:classappend="${tab} == 'overview' ? ' active' : ''">
+                    Tổng quan
+                </a>
+
+                <a th:href="@{/khach-hang/{id}(id=${kh.id},tab='general')}"
+                   class="customer-nav-link"
+                   th:classappend="${tab} == 'general' ? ' active' : ''">
+                    Thông tin chung
+                </a>
+
+                <!-- Khám & Điều trị: chỉ ADMIN + BÁC SĨ -->
+                <a th:href="@{/khach-hang/{id}(id=${kh.id},tab='dieu-tri')}"
+                   class="customer-nav-link"
+                   th:classappend="${tab} == 'dieu-tri' ? ' active' : ''"
+                   sec:authorize="hasAnyRole('ADMIN','DOCTOR')">
+                    Khám &amp; Điều trị
+                </a>
+
+                <!-- Lịch hẹn: ADMIN, BÁC SĨ, LỄ TÂN, TRỢ THỦ -->
+                <a th:href="@{/khach-hang/{id}(id=${kh.id},tab='appointments')}"
+                   class="customer-nav-link"
+                   th:classappend="${tab} == 'appointments' ? ' active' : ''"
+                   sec:authorize="hasAnyRole('ADMIN','DOCTOR','RECEPTIONIST','ASSISTANT')">
+                    Lịch hẹn
+                </a>
+
+                <!-- Đơn thuốc: chỉ ADMIN + BÁC SĨ -->
+                <a th:href="@{|/don-thuoc/${kh.id}|}"
+                   class="customer-nav-link"
+                   th:classappend="${tab} == 'don-thuoc' ? ' active' : ''"
+                   sec:authorize="hasAnyRole('ADMIN','DOCTOR')">
+                    Đơn thuốc
+                </a>
+
+                <!-- Tab Thanh toán: chỉ ADMIN + LỄ TÂN -->
+                <a th:href="@{/khach-hang/{id}/thanh-toan-tab(id=${kh.id})}"
+                   class="customer-nav-link"
+                   th:classappend="${tab} == 'thanh-toan' ? ' active' : ''"
+                   sec:authorize="hasAnyRole('ADMIN','RECEPTIONIST')">
+                    Thanh toán
+                </a>
+
+                <!-- Biểu mẫu: tùy, ở đây để mọi role đều thấy -->
+                <a th:href="@{/khach-hang/{id}(id=${kh.id},tab='bieu-mau')}"
+                   class="customer-nav-link"
+                   th:classappend="${tab} == 'bieu-mau' ? ' active' : ''">
+                    Biểu mẫu
+                </a>
+            </div>
+        </nav>
+    </header>
+
+</div>
+</body>
+</html>

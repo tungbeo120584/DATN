@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý nhân sự</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- CSS chung xanh trắng -->
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <style>
+        body{background:#f8fafc}
+        .wrap{padding:16px}
+        .panel{background:#fff;border:1px solid #e5e7eb;border-radius:12px;margin-bottom:16px}
+        .panel-hd{display:flex;justify-content:space-between;align-items:center;
+            padding:12px 14px;border-bottom:1px solid #e5e7eb}
+        .panel-bd{padding:12px 14px}
+        .layout-two-col{display:grid;grid-template-columns:320px minmax(0,1fr);gap:12px}
+        .btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;
+            border:1px solid #e5e7eb;background:#fff;font-size:13px;text-decoration:none;cursor:pointer}
+        .btn--primary{background:#2563eb;border-color:#2563eb;color:#fff}
+        .btn--danger{background:#ef4444;border-color:#ef4444;color:#fff}
+        .btn--ghost{background:transparent}
+        .pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;
+            font-size:11px;border:1px solid #e5e7eb;color:#4b5563}
+        .pill--role{background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8}
+        .pill--status-on{background:#dcfce7;border-color:#bbf7d0;color:#166534}
+        .pill--status-off{background:#fee2e2;border-color:#fecaca;color:#b91c1c}
+        .staff-list{max-height:620px;overflow:auto}
+        .staff-item{display:flex;gap:10px;padding:8px 10px;border-radius:10px;
+            border:1px solid transparent;cursor:pointer;margin-bottom:6px}
+        .staff-item:hover{background:#eff6ff}
+        .staff-item.active{border-color:#2563eb;background:#eff6ff}
+        .staff-avatar{width:38px;height:38px;border-radius:999px;background:#e5e7eb;
+            display:flex;align-items:center;justify-content:center;font-weight:700;color:#374151}
+        .staff-meta{flex:1}
+        .staff-meta .name{font-weight:600;font-size:14px}
+        .staff-meta .phone{font-size:12px;color:#6b7280}
+        .staff-meta .tags{margin-top:3px;display:flex;flex-wrap:wrap;gap:4px}
+        .search-box{display:flex;gap:6px;margin-bottom:8px}
+        .search-box input{flex:1;padding:6px 10px;border-radius:999px;border:1px solid #e5e7eb;font-size:13px}
+        .tabs{display:flex;border-bottom:1px solid #e5e7eb}
+        .tab-item{padding:10px 14px;font-size:13px;cursor:pointer;color:#6b7280;
+            border-bottom:2px solid transparent}
+        .tab-item.active{color:#111827;border-bottom-color:#2563eb;font-weight:600}
+        .tab-panel{display:none;padding:12px 14px}
+        .tab-panel.active{display:block}
+        .detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+        .detail-field label{font-size:12px;color:#6b7280}
+        .detail-field div{font-size:14px;font-weight:500;color:#111827}
+        .calendar-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+        .calendar-header div{font-size:14px;font-weight:600}
+        .calendar-legend{display:flex;gap:8px;font-size:11px;color:#6b7280;margin-bottom:6px}
+        .legend-item{display:flex;align-items:center;gap:4px}
+        .legend-dot{width:10px;height:10px;border-radius:999px}
+        .legend-dot.work{background:#22c55e}
+        .legend-dot.off{background:#f97373}
+        .legend-dot.extra{background:#a855f7}
+        .calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);border:1px solid #e5e7eb;border-radius:10px;overflow:hidden}
+        .calendar-header-row{display:contents}
+        .calendar-header-cell{background:#f9fafb;font-size:11px;font-weight:600;
+            text-align:center;padding:6px 0;border-bottom:1px solid #e5e7eb}
+        .cal-cell{min-height:72px;padding:4px 5px;border-right:1px solid #e5e7eb;
+            border-bottom:1px solid #e5e7eb;font-size:11px;cursor:pointer;position:relative}
+        .cal-cell:nth-child(7n){border-right:none}
+        .cal-date{font-size:11px;font-weight:600;color:#111827}
+        .cal-badges{margin-top:2px;display:flex;flex-direction:column;gap:2px}
+        .badge-shift{border-radius:6px;padding:2px 4px;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .badge-work{background:#dcfce7;color:#166534}
+        .badge-off{background:#fee2e2;color:#b91c1c}
+        .badge-extra{background:#f3e8ff;color:#6b21a8}
+
+        /* ----- LỊCH HẸN BỆNH NHÂN THEO BÁC SĨ (TRONG TAB LỊCH LÀM) ----- */
+        .cal-appointments{
+            margin-top:2px;
+            display:flex;
+            flex-direction:column;
+            gap:1px;
+        }
+        .cal-appointment-item{
+            margin-top:1px;
+            font-size:10px;
+            padding:1px 3px;
+            border-radius:4px;
+            white-space:nowrap;
+            overflow:hidden;
+            text-overflow:ellipsis;
+        }
+        .cal-appointment-item.cal-appointment--pending{
+            background:#fffbeb;
+            color:#78350f;
+        }
+        .cal-appointment-item.cal-appointment--done{
+            background:#ecfdf5;
+            color:#166534;
+        }
+        .cal-appointment-item.cal-appointment--cancel{
+            background:#fef2f2;
+            color:#991b1b;
+        }
+        .cal-appointment-item.cal-appointment--exam{
+            background:#e5e7eb;
+            color:#111827;
+        }
+        .cal-appointment-item.cal-appointment--info{
+            background:#eff6ff;
+            color:#1d4ed8;
+        }
+
+        .cal-cell.other-month .cal-date{color:#9ca3af}
+        .cal-cell.today{box-shadow:inset 0 0 0 1px #2563eb}
+        .mt-8{margin-top:8px}
+        .mt-4{margin-top:4px}
+        .kpi-box{display:flex;flex-wrap:wrap;gap:8px;font-size:13px}
+        .kpi-box span{padding:4px 8px;background:#f3f4f6;border-radius:999px}
+        .text-muted{color:#6b7280;font-size:13px}
+        .modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,0.45);display:none;align-items:center;justify-content:center;z-index:50}
+        .modal{background:#fff;border-radius:14px;padding:14px;max-width:720px;width:100%;
+            box-shadow:0 20px 40px rgba(15,23,42,0.35)}
+        .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+        .modal-header h3{margin:0;font-size:16px}
+        .modal-close{cursor:pointer;font-size:18px;color:#6b7280}
+        .modal-body{font-size:13px;max-height:420px;overflow:auto}
+        .field{margin-bottom:8px}
+        .field label{display:block;font-size:12px;color:#6b7280;margin-bottom:3px}
+        .field input,.field select,.field textarea{width:100%;padding:6px 10px;border-radius:8px;
+            border:1px solid #e5e7eb;font-size:13px}
+        .text-right{text-align:right}
+        .shift-item{padding:6px 8px;border-radius:8px;border:1px solid #e5e7eb;margin-bottom:6px}
+        .shift-item-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+        .shift-time{font-weight:600;font-size:13px}
+        .shift-type{font-size:11px;color:#6b7280}
+
+        /* ====== Bảng lịch hẹn trong modal ====== */
+        .appt-table{
+            width:100%;
+            border-collapse:collapse;
+            margin-top:8px;
+            font-size:12px;
+        }
+        .appt-table th,
+        .appt-table td{
+            border:1px solid #e5e7eb;
+            padding:4px 6px;
+            text-align:left;
+        }
+        .appt-table th{
+            background:#f9fafb;
+            font-weight:600;
+        }
+        .status-pill{
+            display:inline-flex;
+            align-items:center;
+            padding:2px 6px;
+            border-radius:999px;
+            font-size:11px;
+        }
+        .status-pill--pending{background:#fffbeb;color:#78350f}
+        .status-pill--done{background:#ecfdf5;color:#166534}
+        .status-pill--cancel{background:#fef2f2;color:#991b1b}
+        .status-pill--exam{background:#e5e7eb;color:#111827}
+        .status-pill--info{background:#eff6ff;color:#1d4ed8}
+    </style>
+</head>
+<body>
+<main class="wrap">
+    <h2 style="margin:6px 0 14px">Quản lý nhân sự</h2>
+
+    <section class="layout-two-col">
+        <!-- ========== CỘT TRÁI: DANH SÁCH NHÂN SỰ ========== -->
+        <section class="panel">
+            <div class="panel-hd">
+                <strong>Nhân sự</strong>
+                <button type="button" class="btn btn--primary" id="btn-add-staff">+ Thêm nhân sự</button>
+            </div>
+            <div class="panel-bd">
+                <div class="search-box">
+                    <input type="text" id="staff-search" placeholder="Tìm theo tên / SĐT...">
+                    <button class="btn" type="button" id="btn-search">Tìm</button>
+                </div>
+                <div class="staff-list" id="staff-list"></div>
+            </div>
+        </section>
+
+        <!-- ========== CỘT PHẢI: CHI TIẾT & TABS ========== -->
+        <section class="panel">
+            <div class="panel-hd">
+                <div>
+                    <strong id="detail-name">Chọn một nhân sự</strong><br>
+                    <small id="detail-phone" class="text-muted">–</small>
+                </div>
+                <div style="display:flex;gap:6px">
+                    <button type="button" class="btn" id="btn-edit-staff" disabled>Sửa</button>
+                    <button type="button" class="btn btn--danger" id="btn-delete-staff" disabled>Xóa</button>
+                </div>
+            </div>
+            <div>
+                <!-- Tabs -->
+                <div class="tabs">
+                    <div class="tab-item active" data-tab="info">Thông tin chung</div>
+                    <div class="tab-item" data-tab="profile">Hồ sơ chuyên môn</div>
+                    <div class="tab-item" data-tab="calendar">Lịch làm</div>
+                    <div class="tab-item" data-tab="kpi">KPI & đánh giá</div>
+                </div>
+
+                <!-- Tab: Thông tin chung -->
+                <div class="tab-panel active" id="tab-info">
+                    <div class="detail-grid">
+                        <div class="detail-field">
+                            <label>Vai trò</label>
+                            <div><span id="detail-role" class="pill pill--role">–</span></div>
+                        </div>
+                        <div class="detail-field">
+                            <label>Trạng thái</label>
+                            <div><span id="detail-status" class="pill pill--status-on">–</span></div>
+                        </div>
+                        <div class="detail-field">
+                            <label>Ngày vào làm</label>
+                            <div id="detail-start-date">–</div>
+                        </div>
+                        <div class="detail-field">
+                            <label>Lương cơ bản</label>
+                            <div id="detail-salary">–</div>
+                        </div>
+                        <div class="detail-field">
+                            <label>% hoa hồng</label>
+                            <div id="detail-commission">–</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Hồ sơ chuyên môn -->
+                <div class="tab-panel" id="tab-profile">
+                    <div class="detail-grid">
+                        <div class="detail-field">
+                            <label>Chuyên khoa</label>
+                            <div id="profile-specialty">–</div>
+                        </div>
+                        <div class="detail-field">
+                            <label>Số năm kinh nghiệm</label>
+                            <div id="profile-experience">–</div>
+                        </div>
+                    </div>
+                    <div class="mt-8">
+                        <label style="font-size:12px;color:#6b7280">Chứng chỉ / bằng cấp</label>
+                        <ul id="profile-certificates" style="margin:4px 0 0 16px;font-size:13px;color:#111827"></ul>
+                    </div>
+                </div>
+
+                <!-- Tab: Lịch làm -->
+                <div class="tab-panel" id="tab-calendar">
+                    <div class="calendar-header">
+                        <div id="calendar-title">Lịch làm tháng</div>
+                        <div style="display:flex;gap:6px;align-items:center">
+                            <button type="button" class="btn btn--ghost" id="btn-prev-month">&#8592;</button>
+                            <button type="button" class="btn btn--ghost" id="btn-next-month">&#8594;</button>
+                        </div>
+                    </div>
+                    <div class="calendar-legend">
+                        <div class="legend-item">
+                            <span class="legend-dot work"></span> Đi làm
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-dot off"></span> Nghỉ
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-dot extra"></span> Làm thêm
+                        </div>
+                    </div>
+                    <div class="calendar-grid" id="calendar-grid">
+                        <!-- JS render -->
+                    </div>
+
+                    <div class="mt-8" style="border-top:1px dashed #e5e7eb;padding-top:8px">
+                        <div style="font-size:13px;font-weight:600;margin-bottom:4px">Đóng / mở lịch 1 ngày</div>
+                        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+                            <input type="date" id="off-date"
+                                   style="padding:6px 10px;border-radius:8px;border:1px solid #e5e7eb;font-size:13px">
+                            <button type="button" class="btn btn--danger" id="btn-close-day">
+                                Đóng lịch ngày này
+                            </button>
+                            <!-- ➕ nút mở lại -->
+                            <button type="button" class="btn btn--primary" id="btn-open-day">
+                                Mở lại ngày này
+                            </button>
+                        </div>
+                        <div class="text-muted mt-4">
+                            - Đóng lịch: xóa toàn bộ ca làm trong ngày và đánh dấu là <b>Nghỉ</b>.<br>
+                            - Mở lại: xóa ca <b>Nghỉ</b> trong ngày, để ngày đó trống để sắp ca lại sau.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: KPI -->
+                <div class="tab-panel" id="tab-kpi">
+                    <div class="kpi-box">
+                        <span>Ca làm trong tháng: <b id="kpi-shifts">0</b></span>
+                        <span>Số ngày nghỉ: <b id="kpi-off-days">0</b></span>
+                        <span>Tỉ lệ đi làm: <b id="kpi-attendance">0%</b></span>
+                    </div>
+                    <p class="text-muted mt-8">
+                        KPI tạm thời tính theo lịch làm / ngày nghỉ trong tháng đang xem.
+                        Sau này có thể nối với doanh thu, ca điều trị...
+                    </p>
+                </div>
+            </div>
+        </section>
+    </section>
+</main>
+
+<!-- Modal form thêm / sửa nhân sự -->
+<div class="modal-backdrop" id="staff-modal-backdrop">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 id="staff-modal-title">Thêm nhân sự</h3>
+            <span class="modal-close" id="staff-modal-close">&times;</span>
+        </div>
+        <div class="modal-body">
+            <form id="staff-form">
+                <input type="hidden" id="staff-id">
+                <div class="field">
+                    <label>Họ tên</label>
+                    <input type="text" id="staff-name" required>
+                </div>
+                <div class="field">
+                    <label>Số điện thoại</label>
+                    <input type="text" id="staff-phone">
+                </div>
+                <div class="field">
+                    <label>Email</label>
+                    <input type="email" id="staff-email">
+                </div>
+                <div class="field">
+                    <label>Vai trò</label>
+                    <select id="staff-role">
+                        <option value="Bác sĩ">Bác sĩ</option>
+                        <option value="Trợ thủ">Trợ thủ</option>
+                        <option value="Lễ tân">Lễ tân</option>
+                        <option value="Quản lý">Quản lý</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Ngày vào làm</label>
+                    <input type="date" id="staff-start-date">
+                </div>
+                <div class="field">
+                    <label>Lương cơ bản</label>
+                    <input type="number" id="staff-salary" min="0" step="100000">
+                </div>
+                <div class="field">
+                    <label>% hoa hồng</label>
+                    <input type="number" id="staff-commission" min="0" step="1">
+                </div>
+                <div class="field">
+                    <label>Chuyên khoa</label>
+                    <input type="text" id="staff-specialty">
+                </div>
+                <div class="field">
+                    <label>Số năm kinh nghiệm</label>
+                    <input type="number" id="staff-experience" min="0">
+                </div>
+                <div class="field">
+                    <label>Chứng chỉ / bằng cấp (mỗi dòng 1 chứng chỉ)</label>
+                    <textarea id="staff-certificates" rows="3"></textarea>
+                </div>
+                <div class="field">
+                    <label>Trạng thái</label>
+                    <select id="staff-status">
+                        <option value="Đang làm">Đang làm</option>
+                        <option value="Tạm nghỉ">Tạm nghỉ</option>
+                    </select>
+                </div>
+                <div class="text-right mt-8">
+                    <button type="button" class="btn" id="staff-modal-cancel">Hủy</button>
+                    <button type="submit" class="btn btn--primary">Lưu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal xem ca làm + lịch hẹn 1 ngày -->
+<div class="modal-backdrop" id="shift-modal-backdrop">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 id="shift-modal-title">Lịch làm trong ngày</h3>
+            <span class="modal-close" id="shift-modal-close">&times;</span>
+        </div>
+        <div class="modal-body">
+            <div id="shift-list-container"></div>
+        </div>
+    </div>
+</div>
+
+<script th:inline="javascript">
+    /*<![CDATA[*/
+
+    // ========== JSON từ backend ==========
+
+    let staffs = JSON.parse(/*[[${staffJson}]]*/ '[]');
+    let shiftsByStaff = JSON.parse(/*[[${shiftJson}]]*/ '{}');
+    let selectedStaffId = /*[[${selectedStaffId}]]*/ null;
+
+    let currentMonth = new Date().getMonth();
+    let currentYear  = new Date().getFullYear();
+
+    // Cache lịch hẹn theo bác sĩ & tháng: { [staffId]: { 'YYYY-MM': [ {date, startTime, endTime, patientName, status,...}, ... ] } }
+    let apptCache = {};
+
+    function monthKey(year, monthIndex){
+        // monthIndex: 0-based
+        return year + '-' + String(monthIndex + 1).padStart(2,'0');
+    }
+
+    function getApptStatusClass(status){
+        switch (status) {
+            case 'Hoàn thành': return 'cal-appointment--done';
+            case 'Đã hủy':
+            case 'Vắng mặt': return 'cal-appointment--cancel';
+            case 'Đang khám': return 'cal-appointment--exam';
+            case 'Đã đến': return 'cal-appointment--info';
+            case 'Chưa đến':
+            case 'Chờ xác nhận':
+            case 'Hẹn lại':
+                return 'cal-appointment--pending';
+            default:
+                return '';
+        }
+    }
+
+    // status key cho pill trong modal
+    function getStatusKey(status){
+        switch (status) {
+            case 'Hoàn thành': return 'done';
+            case 'Đã hủy':
+            case 'Vắng mặt': return 'cancel';
+            case 'Đang khám': return 'exam';
+            case 'Đã đến': return 'info';
+            case 'Chưa đến':
+            case 'Chờ xác nhận':
+            case 'Hẹn lại':
+                return 'pending';
+            default:
+                return 'info';
+        }
+    }
+
+    // ========== DOM ==========
+    const staffListEl      = document.getElementById('staff-list');
+    const searchInput      = document.getElementById('staff-search');
+    const btnSearch        = document.getElementById('btn-search');
+    const detailName       = document.getElementById('detail-name');
+    const detailPhone      = document.getElementById('detail-phone');
+    const detailRole       = document.getElementById('detail-role');
+    const detailStatus     = document.getElementById('detail-status');
+    const detailStartDate  = document.getElementById('detail-start-date');
+    const detailSalary     = document.getElementById('detail-salary');
+    const detailCommission = document.getElementById('detail-commission');
+    const profileSpecialty = document.getElementById('profile-specialty');
+    const profileExperience= document.getElementById('profile-experience');
+    const profileCertList  = document.getElementById('profile-certificates');
+    const btnAddStaff      = document.getElementById('btn-add-staff');
+    const btnEditStaff     = document.getElementById('btn-edit-staff');
+    const btnDeleteStaff   = document.getElementById('btn-delete-staff');
+
+    const tabItems   = document.querySelectorAll('.tab-item');
+    const tabPanels  = document.querySelectorAll('.tab-panel');
+    const calTitle   = document.getElementById('calendar-title');
+       const calGrid    = document.getElementById('calendar-grid');
+    const btnPrevMon = document.getElementById('btn-prev-month');
+    const btnNextMon = document.getElementById('btn-next-month');
+    const offDateInp = document.getElementById('off-date');
+    const btnCloseDay= document.getElementById('btn-close-day');
+    const btnOpenDay = document.getElementById('btn-open-day');
+
+    const kpiShifts   = document.getElementById('kpi-shifts');
+    const kpiOffDays  = document.getElementById('kpi-off-days');
+    const kpiAttend   = document.getElementById('kpi-attendance');
+
+    // Modal staff
+    const staffModalBackdrop = document.getElementById('staff-modal-backdrop');
+    const staffModalTitle    = document.getElementById('staff-modal-title');
+    const staffModalClose    = document.getElementById('staff-modal-close');
+    const staffModalCancel   = document.getElementById('staff-modal-cancel');
+    const staffForm          = document.getElementById('staff-form');
+    const staffIdInput       = document.getElementById('staff-id');
+    const staffNameInput     = document.getElementById('staff-name');
+    const staffPhoneInput    = document.getElementById('staff-phone');
+    const staffEmailInput    = document.getElementById('staff-email');
+    const staffRoleInput     = document.getElementById('staff-role');
+    const staffStartInput    = document.getElementById('staff-start-date');
+    const staffSalaryInput   = document.getElementById('staff-salary');
+    const staffCommInput     = document.getElementById('staff-commission');
+    const staffSpecInput     = document.getElementById('staff-specialty');
+    const staffExpInput      = document.getElementById('staff-experience');
+    const staffCertInput     = document.getElementById('staff-certificates');
+    const staffStatusInput   = document.getElementById('staff-status');
+
+    // Modal shift
+    const shiftModalBackdrop = document.getElementById('shift-modal-backdrop');
+    const shiftModalTitle    = document.getElementById('shift-modal-title');
+    const shiftListContainer = document.getElementById('shift-list-container');
+    const shiftModalClose    = document.getElementById('shift-modal-close');
+
+    // ========== DANH SÁCH NHÂN SỰ ==========
+
+    function renderStaffList() {
+        const keyword = (searchInput.value || '').toLowerCase().trim();
+        staffListEl.innerHTML = '';
+
+        let filtered = staffs;
+        if (keyword) {
+            filtered = staffs.filter(s =>
+                (s.name || '').toLowerCase().includes(keyword) ||
+                (s.phone || '').toLowerCase().includes(keyword)
+            );
+        }
+
+        if (filtered.length === 0) {
+            staffListEl.innerHTML = '<p class="text-muted">Không tìm thấy nhân sự.</p>';
+            return;
+        }
+
+        filtered.forEach(st => {
+            const item = document.createElement('div');
+            item.className = 'staff-item' + (st.id === selectedStaffId ? ' active' : '');
+            item.addEventListener('click', () => {
+                selectedStaffId = st.id;
+                renderStaffList();
+                bindStaffDetail();
+                renderCalendar();
+            });
+
+            const av = document.createElement('div');
+            av.className = 'staff-avatar';
+            const lastWord = (st.name || '').trim().split(' ').filter(Boolean).pop() || '?';
+            av.textContent = lastWord.charAt(0).toUpperCase();
+
+            const meta = document.createElement('div');
+            meta.className = 'staff-meta';
+            meta.innerHTML = `
+            <div class="name">${st.name || '-'}</div>
+            <div class="phone">${st.phone || ''}</div>
+            <div class="tags">
+              <span class="pill pill--role">${st.role || ''}</span>
+            </div>
+        `;
+
+            item.appendChild(av);
+            item.appendChild(meta);
+            staffListEl.appendChild(item);
+        });
+    }
+
+    function bindStaffDetail() {
+        const st = staffs.find(x => x.id === selectedStaffId);
+        if (!st) {
+            detailName.textContent = 'Chọn một nhân sự';
+            detailPhone.textContent = '–';
+            detailRole.textContent = '–';
+            detailStatus.textContent = '–';
+            detailStatus.classList.remove('pill--status-on','pill--status-off');
+            detailStartDate.textContent = '–';
+            detailSalary.textContent = '–';
+            detailCommission.textContent = '–';
+            profileSpecialty.textContent = '–';
+            profileExperience.textContent = '–';
+            profileCertList.innerHTML = '';
+            btnEditStaff.disabled = true;
+            btnDeleteStaff.disabled = true;
+            return;
+        }
+
+        detailName.textContent = st.name;
+        detailPhone.textContent = st.phone || '';
+        detailRole.textContent = st.role || '';
+        detailStartDate.textContent = st.startDate || '–';
+        detailSalary.textContent = st.baseSalary ? Number(st.baseSalary).toLocaleString('vi-VN') + ' đ' : '–';
+        detailCommission.textContent = st.commission != null ? st.commission + ' %' : '–';
+        profileSpecialty.textContent = st.specialty || '–';
+        profileExperience.textContent = st.experienceYears != null ? st.experienceYears + ' năm' : '–';
+
+        detailStatus.textContent = st.status || '–';
+        detailStatus.classList.remove('pill--status-on','pill--status-off');
+        if (st.status === 'Đang làm') {
+            detailStatus.classList.add('pill--status-on');
+        } else if (st.status === 'Tạm nghỉ') {
+            detailStatus.classList.add('pill--status-off');
+        }
+
+        profileCertList.innerHTML = '';
+        if (st.certificates && st.certificates.length) {
+            st.certificates.forEach(c => {
+                const li = document.createElement('li');
+                li.textContent = c;
+                profileCertList.appendChild(li);
+            });
+        }
+
+        btnEditStaff.disabled = false;
+        btnDeleteStaff.disabled = false;
+    }
+
+    // ========== TABS ==========
+
+    tabItems.forEach(tab => {
+        tab.addEventListener('click', () => {
+            const key = tab.getAttribute('data-tab');
+            tabItems.forEach(t => t.classList.remove('active'));
+            tabPanels.forEach(p => p.classList.remove('active'));
+            tab.classList.add('active');
+            const panel = document.getElementById('tab-' + key);
+            if (panel) panel.classList.add('active');
+            if (key === 'calendar') {
+                renderCalendar();
+            }
+        });
+    });
+
+    // ========== LỊCH THÁNG ==========
+
+    const weekdayLabels = ['T2','T3','T4','T5','T6','T7','CN'];
+
+    async function renderCalendar() {
+        const st = staffs.find(x => x.id === selectedStaffId);
+        calGrid.innerHTML = '';
+
+        // Header row thứ trong tuần
+        const headerRow = document.createElement('div');
+        headerRow.className = 'calendar-header-row';
+        weekdayLabels.forEach(label => {
+            const cell = document.createElement('div');
+            cell.className = 'calendar-header-cell';
+            cell.textContent = label;
+            headerRow.appendChild(cell);
+        });
+        calGrid.appendChild(headerRow);
+
+        if (!st) {
+            const cell = document.createElement('div');
+            cell.style.gridColumn = '1 / -1';
+            cell.style.padding = '20px 0';
+            cell.style.textAlign = 'center';
+            cell.className = 'text-muted';
+            cell.textContent = 'Chọn một nhân sự để xem lịch làm.';
+            calGrid.appendChild(cell);
+            return;
+        }
+
+        const firstDay = new Date(currentYear, currentMonth, 1);
+        const lastDay  = new Date(currentYear, currentMonth + 1, 0);
+        calTitle.textContent = `Tháng ${currentMonth+1}/${currentYear}`;
+
+        const startOffset = (firstDay.getDay() + 6) % 7; // chuyển CN=0 thành 6
+        const totalCells = 42;
+        const staffShifts = shiftsByStaff[st.id] || [];
+
+        // ----- LẤY LỊCH HẸN BỆNH NHÂN CỦA BÁC SĨ TRONG THÁNG -----
+        const mKey = monthKey(currentYear, currentMonth);
+        if (!apptCache[st.id]) apptCache[st.id] = {};
+
+        if (!apptCache[st.id][mKey]) {
+            try {
+                const resp = await fetch(
+                    `/nhan-su/api/lich-hen?nhanSuId=${encodeURIComponent(st.id)}&year=${currentYear}&month=${currentMonth+1}`
+                );
+                if (resp.ok) {
+                    const data = await resp.json();
+                    // data: [{date:'2025-11-26', startTime:'15:40', endTime:'16:10', patientName:'Dương', status:'Hoàn thành', ...}, ...]
+                    apptCache[st.id][mKey] = Array.isArray(data) ? data : [];
+                } else {
+                    apptCache[st.id][mKey] = [];
+                }
+            } catch (e) {
+                console.error('Không load được lịch hẹn bác sĩ', e);
+                apptCache[st.id][mKey] = [];
+            }
+        }
+
+        const doctorAppts = apptCache[st.id][mKey] || [];
+        const apptByDate = {};
+        doctorAppts.forEach(a => {
+            if (!a || !a.date) return;
+            if (!apptByDate[a.date]) apptByDate[a.date] = [];
+            apptByDate[a.date].push(a);
+        });
+
+        let daysInMonth = lastDay.getDate();
+        let kpiShiftCount = 0;
+        let offDates = new Set();
+
+        for (let i = 0; i < totalCells; i++) {
+            const cell = document.createElement('div');
+            cell.className = 'cal-cell';
+
+            const dateObj = new Date(currentYear, currentMonth, 1 - startOffset + i);
+            const date = dateObj.getDate();
+            const monthIndex = dateObj.getMonth();
+
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            const dateKey = `${y}-${m}-${d}`;
+
+            const today = new Date();
+            const ty = today.getFullYear();
+            const tm = String(today.getMonth() + 1).padStart(2, '0');
+            const td = String(today.getDate()).padStart(2, '0');
+            const todayKey = `${ty}-${tm}-${td}`;
+
+            if (monthIndex !== currentMonth) {
+                cell.classList.add('other-month');
+            }
+            if (dateKey === todayKey) {
+                cell.classList.add('today');
+            }
+
+            const dateEl = document.createElement('div');
+            dateEl.className = 'cal-date';
+            dateEl.textContent = date;
+            cell.appendChild(dateEl);
+
+            // ----- Ca làm / nghỉ của nhân sự -----
+            const badgesWrap = document.createElement('div');
+            badgesWrap.className = 'cal-badges';
+
+            const shifts = staffShifts.filter(s => s.date === dateKey);
+            shifts.forEach(s => {
+                const badge = document.createElement('div');
+                badge.className = 'badge-shift';
+                let type = s.type || 'LamViec';
+                let label = '';
+                if (type === 'LamViec') {
+                    badge.classList.add('badge-work');
+                    label = `${(s.start || '').substring(0,5)} - ${(s.end || '').substring(0,5)}`;
+                } else if (type === 'Nghi') {
+                    badge.classList.add('badge-off');
+                    label = 'Nghỉ';
+                    offDates.add(dateKey);
+                } else {
+                    badge.classList.add('badge-extra');
+                    label = `Làm thêm ${(s.start || '').substring(0,5)} - ${(s.end || '').substring(0,5)}`;
+                }
+                badge.textContent = label;
+                badgesWrap.appendChild(badge);
+                if (type !== 'Nghi') {
+                    kpiShiftCount++;
+                }
+            });
+
+            cell.appendChild(badgesWrap);
+
+            // ----- Lịch hẹn bệnh nhân của bác sĩ trong ngày này -----
+            const appts = apptByDate[dateKey] || [];
+            if (appts.length) {
+                const apWrap = document.createElement('div');
+                apWrap.className = 'cal-appointments';
+                appts.forEach(a => {
+                    const item = document.createElement('div');
+                    item.className = 'cal-appointment-item ' + getApptStatusClass(a.status);
+                    const timeLabel = (a.startTime || '').substring(0,5);
+                    item.textContent = `${timeLabel} ${a.patientName || ''}`;
+                    apWrap.appendChild(item);
+                });
+                cell.appendChild(apWrap);
+            }
+
+            // click -> mở modal chi tiết ca làm + lịch hẹn
+            cell.addEventListener('click', () => openShiftModal(dateKey, shifts, appts));
+            calGrid.appendChild(cell);
+        }
+
+        // KPI
+        kpiShifts.textContent = kpiShiftCount;
+        kpiOffDays.textContent = offDates.size;
+        let totalDays = daysInMonth || 30;
+        let attend = totalDays > 0 ? (100 * (totalDays - offDates.size) / totalDays) : 0;
+        kpiAttend.textContent = attend.toFixed(0) + '%';
+    }
+
+    btnPrevMon.addEventListener('click', () => {
+        currentMonth--;
+        if (currentMonth < 0) {
+            currentMonth = 11;
+            currentYear--;
+        }
+        renderCalendar();
+    });
+
+    btnNextMon.addEventListener('click', () => {
+        currentMonth++;
+        if (currentMonth > 11) {
+            currentMonth = 0;
+            currentYear++;
+        }
+        renderCalendar();
+    });
+
+    // ========== ĐÓNG LỊCH 1 NGÀY ==========
+
+    offDateInp.valueAsDate = new Date();
+
+    btnCloseDay.addEventListener('click', () => {
+        const st = staffs.find(x => x.id === selectedStaffId);
+        if (!st) {
+            alert('Hãy chọn một nhân sự trước.');
+            return;
+        }
+        const dateVal = offDateInp.value;
+        if (!dateVal) {
+            alert('Hãy chọn ngày muốn đóng lịch.');
+            return;
+        }
+        if (!confirm(`Đóng toàn bộ lịch ngày ${dateVal} của ${st.name}?`)) return;
+
+        fetch('/nhan-su/dong-lich-ngay', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'},
+            body: `nhanSuId=${encodeURIComponent(st.id)}&ngay=${encodeURIComponent(dateVal)}`
+        })
+            .then(r => r.json())
+            .then(res => {
+                if (!res.success) {
+                    alert(res.message || 'Có lỗi xảy ra.');
+                    return;
+                }
+                alert(res.message || 'Đã đóng lịch.');
+
+                const staffShifts = shiftsByStaff[st.id] || [];
+                const newShifts = staffShifts.filter(s => s.date !== dateVal);
+                newShifts.push({
+                    id: null,
+                    date: dateVal,
+                    start: '00:00:00',
+                    end: '23:59:00',
+                    type: 'Nghi',
+                    note: 'Nghỉ cả ngày (đóng lịch)'
+                });
+                shiftsByStaff[st.id] = newShifts;
+                renderCalendar();
+            })
+            .catch(() => alert('Không thể gọi API đóng lịch.'));
+    });
+
+    // ========== MỞ LỊCH 1 NGÀY ==========
+
+    btnOpenDay.addEventListener('click', () => {
+        const st = staffs.find(x => x.id === selectedStaffId);
+        if (!st) {
+            alert('Hãy chọn một nhân sự trước.');
+            return;
+        }
+        const dateVal = offDateInp.value;
+        if (!dateVal) {
+            alert('Hãy chọn ngày muốn mở lại lịch.');
+            return;
+        }
+        if (!confirm(`Mở lại lịch ngày ${dateVal} của ${st.name}?`)) return;
+
+        fetch('/nhan-su/mo-lich-ngay', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'},
+            body: `nhanSuId=${encodeURIComponent(st.id)}&ngay=${encodeURIComponent(dateVal)}`
+        })
+            .then(r => r.json())
+            .then(res => {
+                if (!res.success) {
+                    alert(res.message || 'Có lỗi xảy ra.');
+                    return;
+                }
+                alert(res.message || 'Đã mở lại lịch.');
+
+                const staffShifts = shiftsByStaff[st.id] || [];
+                const newShifts = staffShifts.filter(s => !(s.date === dateVal && s.type === 'Nghi'));
+                shiftsByStaff[st.id] = newShifts;
+                renderCalendar();
+            })
+            .catch(() => alert('Không thể gọi API mở lịch.'));
+    });
+
+    // ========== MODAL CA LÀM + LỊCH HẸN TRONG NGÀY ==========
+
+    function openShiftModal(dateKey, shifts, appts) {
+        const st = staffs.find(x => x.id === selectedStaffId);
+        const d = new Date(dateKey);
+        const title = `Lịch làm ngày ${d.toLocaleDateString('vi-VN')} – ${st ? st.name : ''}`;
+        shiftModalTitle.textContent = title;
+
+        const appointments = appts || [];
+
+        shiftListContainer.innerHTML = '';
+
+        if ((!shifts || shifts.length === 0) && (!appointments || appointments.length === 0)) {
+            shiftListContainer.innerHTML = '<p class="text-muted">Không có ca làm hoặc lịch hẹn nào trong ngày này.</p>';
+            shiftModalBackdrop.style.display = 'flex';
+            return;
+        }
+
+        if (shifts && shifts.length) {
+            const h4 = document.createElement('h4');
+            h4.textContent = 'Ca làm';
+            h4.style.margin = '4px 0 6px';
+            shiftListContainer.appendChild(h4);
+
+            shifts.forEach(s => {
+                const div = document.createElement('div');
+                div.className = 'shift-item';
+                const typeLabel = s.type === 'Nghi'
+                    ? 'Nghỉ'
+                    : (s.type === 'LamThem' ? 'Làm thêm' : 'Đi làm');
+
+                div.innerHTML = `
+                <div class="shift-item-header">
+                    <div class="shift-time">
+                      ${s.type === 'Nghi'
+                        ? 'Nghỉ cả ngày'
+                        : `${(s.start || '').substring(0,5)} - ${(s.end || '').substring(0,5)}`}
+                    </div>
+                    <div class="shift-type">${typeLabel}</div>
+                </div>
+                <div>${s.note || ''}</div>
+            `;
+                shiftListContainer.appendChild(div);
+            });
+        }
+
+        if (appointments && appointments.length) {
+            const h4 = document.createElement('h4');
+            h4.textContent = 'Lịch hẹn bệnh nhân';
+            h4.style.margin = '10px 0 6px';
+            shiftListContainer.appendChild(h4);
+
+            const table = document.createElement('table');
+            table.className = 'appt-table';
+            table.innerHTML = `
+                <thead>
+                  <tr>
+                    <th>Thời gian</th>
+                    <th>Khung giờ</th>
+                    <th>Họ và tên</th>
+                    <th>Số điện thoại</th>
+                    <th>Dịch vụ</th>
+                    <th>Nội dung</th>
+                    <th>Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+            `;
+            const tbody = table.querySelector('tbody');
+
+            appointments
+                .slice()
+                .sort((a,b) => (a.startTime || '').localeCompare(b.startTime || ''))
+                .forEach(a => {
+                    const tr = document.createElement('tr');
+                    const start = (a.startTime || '').substring(0,5);
+                    const end   = (a.endTime || '').substring(0,5);
+                    const statusKey = getStatusKey(a.status);
+
+                    tr.innerHTML = `
+                        <td>${start}</td>
+                        <td>${start} - ${end}</td>
+                        <td>${a.patientName || ''}</td>
+                        <td>${a.phone || ''}</td>
+                        <td>${a.serviceName || ''}</td>
+                        <td>${a.noiDung || ''}</td>
+                        <td>
+                          <span class="status-pill status-pill--${statusKey}">
+                            ${a.status || ''}
+                          </span>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+            shiftListContainer.appendChild(table);
+        }
+
+        shiftModalBackdrop.style.display = 'flex';
+    }
+
+    shiftModalClose.addEventListener('click', () => shiftModalBackdrop.style.display = 'none');
+    shiftModalBackdrop.addEventListener('click', (e) => {
+        if (e.target === shiftModalBackdrop) shiftModalBackdrop.style.display = 'none';
+    });
+
+    // ========== MODAL NHÂN SỰ – gọi API /nhan-su/api/save & /nhan-su/api/{id} ==========
+
+    function openStaffModal(st) {
+        if (st) {
+            staffModalTitle.textContent = 'Sửa nhân sự';
+            staffIdInput.value = st.id;
+            staffNameInput.value = st.name || '';
+            staffPhoneInput.value = st.phone || '';
+            staffEmailInput.value = st.email || '';
+            staffRoleInput.value = st.role || 'Bác sĩ';
+            staffStartInput.value = st.startDate || '';
+            staffSalaryInput.value = st.baseSalary || '';
+            staffCommInput.value = st.commission || '';
+            staffSpecInput.value = st.specialty || '';
+            staffExpInput.value = st.experienceYears || '';
+            staffCertInput.value = (st.certificates || []).join('\n');
+            staffStatusInput.value = st.status || 'Đang làm';
+        } else {
+            staffModalTitle.textContent = 'Thêm nhân sự';
+            staffForm.reset();
+            staffIdInput.value = '';
+            staffStatusInput.value = 'Đang làm';
+        }
+        staffModalBackdrop.style.display = 'flex';
+    }
+
+    function closeStaffModal() {
+        staffModalBackdrop.style.display = 'none';
+    }
+
+    btnAddStaff.addEventListener('click', () => openStaffModal(null));
+    btnEditStaff.addEventListener('click', () => {
+        const st = staffs.find(x => x.id === selectedStaffId);
+               if (!st) return;
+        openStaffModal(st);
+    });
+
+    [staffModalClose, staffModalCancel].forEach(btn => {
+        btn.addEventListener('click', closeStaffModal);
+    });
+
+    staffModalBackdrop.addEventListener('click', (e) => {
+        if (e.target === staffModalBackdrop) closeStaffModal();
+    });
+
+    staffForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const idVal = staffIdInput.value;
+        const data = {
+            id: idVal ? +idVal : null,
+            name: staffNameInput.value.trim(),
+            phone: staffPhoneInput.value.trim(),
+            email: staffEmailInput.value.trim(),
+            role: staffRoleInput.value,
+            startDate: staffStartInput.value || null,
+            baseSalary: staffSalaryInput.value ? +staffSalaryInput.value : null,
+            commission: staffCommInput.value ? +staffCommInput.value : null,
+            specialty: staffSpecInput.value.trim(),
+            experienceYears: staffExpInput.value ? +staffExpInput.value : null,
+            certificates: staffCertInput.value
+                ? staffCertInput.value.split('\n').map(x => x.trim()).filter(Boolean)
+                : [],
+            status: staffStatusInput.value
+        };
+
+        if (!data.name) {
+            alert('Họ tên không được để trống.');
+            return;
+        }
+
+        fetch('/nhan-su/api/save', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json;charset=UTF-8'},
+            body: JSON.stringify(data)
+        })
+            .then(r => r.json())
+            .then(saved => {
+                const idx = staffs.findIndex(x => x.id === saved.id);
+                if (idx >= 0) {
+                    staffs[idx] = saved;
+                } else {
+                    staffs.push(saved);
+                }
+                selectedStaffId = saved.id;
+                closeStaffModal();
+                renderStaffList();
+                bindStaffDetail();
+                renderCalendar();
+            })
+            .catch(() => alert('Không thể lưu nhân sự.'));
+    });
+
+    btnDeleteStaff.addEventListener('click', () => {
+        const st = staffs.find(x => x.id === selectedStaffId);
+        if (!st) return;
+        if (!confirm(`Bạn chắc chắn muốn xóa ${st.name}?`)) return;
+
+        fetch('/nhan-su/api/' + st.id, {
+            method: 'DELETE'
+        })
+            .then(r => r.json())
+            .then(res => {
+                if (!res.success) {
+                    alert(res.message || 'Xóa không thành công.');
+                    return;
+                }
+                staffs = staffs.filter(x => x.id !== st.id);
+                delete shiftsByStaff[st.id];
+                delete apptCache[st.id];
+                selectedStaffId = staffs.length ? staffs[0].id : null;
+                renderStaffList();
+                bindStaffDetail();
+                renderCalendar();
+            })
+            .catch(() => alert('Không thể xóa nhân sự.'));
+    });
+
+    // ========== TÌM KIẾM (chỉ filter local, đủ dùng) ==========
+
+    btnSearch.addEventListener('click', renderStaffList);
+    searchInput.addEventListener('keyup', (e) => {
+        if (e.key === 'Enter') renderStaffList();
+    });
+
+    // ========== INIT ==========
+
+    if (!Array.isArray(staffs)) staffs = [];
+    if (typeof shiftsByStaff !== 'object' || shiftsByStaff === null) shiftsByStaff = {};
+
+    renderStaffList();
+    bindStaffDetail();
+    renderCalendar();
+
+    /*]]>*/
+</script>
+</body>
+</html>

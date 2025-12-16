@@ -1,0 +1,40 @@
+:root{
+    --sidebar: #0ea5e9;       /* xanh dương sidebar */
+    --sidebar-ink:#ecfeff;    /* chữ trên sidebar */
+    --bg:#f8fafc;             /* nền */
+    --card:#ffffff;           /* nền khối */
+    --line:#e5e7eb;
+    --ink:#0f172a;
+    --ink-muted:#64748b;
+    --radius:14px;
+    --shadow:0 10px 30px rgba(2,6,23,.06);
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0; font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; color:var(--ink); background:var(--bg)}
+
+.layout{display:grid; grid-template-columns: 260px 1fr; min-height:100dvh}
+
+/* Sidebar */
+.sidebar{background:var(--sidebar); color:var(--sidebar-ink); display:flex; flex-direction:column; padding:16px 12px; gap:12px}
+.brand{font-weight:800; font-size:20px; padding:8px 10px}
+.menu{display:flex; flex-direction:column; gap:6px; padding:6px}
+.menu-item{display:flex; align-items:center; gap:10px; padding:10px 12px; color:var(--sidebar-ink); text-decoration:none; border-radius:10px; opacity:.9}
+.menu-item:hover{background:rgba(255,255,255,.12)}
+.menu-item.active{background:rgba(255,255,255,.22); opacity:1}
+
+/* Main */
+.main{display:grid; grid-template-rows:auto 1fr;}
+.topbar{background:var(--card); border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; padding:12px 16px; box-shadow:var(--shadow)}
+.topbar-title{font-weight:800; font-size:18px}
+.content{padding:12px;}
+
+/* Iframe container */
+#content-frame{
+    width:100%;
+    height:calc(100dvh - 64px); /* sẽ được JS cập nhật lại chính xác */
+    background:#fff;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}

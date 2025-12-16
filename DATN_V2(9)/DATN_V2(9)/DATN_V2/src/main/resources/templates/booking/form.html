@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Đặt lịch khám online</title>
+    <link rel="stylesheet" th:href="@{/css/lankham.css}"/>
+    <link rel="stylesheet" th:href="@{/css/booking.css}"/>
+</head>
+<body>
+<main class="bk-wrap">
+    <h2 class="bk-title">Đặt lịch giữ chỗ</h2>
+
+    <form th:action="@{/dat-lich}" method="post" th:object="${form}">
+        <!-- CSRF (nếu đang bật Spring Security) -->
+        <input type="hidden" th:if="${_csrf != null}"
+               th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+        <section class="bk-section">
+            <h3 class="bk-step">1. Thông tin khách</h3>
+            <div class="bk-grid2">
+                <label class="bk-field">
+                    <span>Họ tên *</span>
+                    <input type="text" th:field="*{hoTen}" autocomplete="name"/>
+                    <small class="bk-err" th:if="${#fields.hasErrors('hoTen')}" th:errors="*{hoTen}"></small>
+                </label>
+                <label class="bk-field">
+                    <span>Số điện thoại *</span>
+                    <input type="tel" th:field="*{soDienThoai}" inputmode="numeric" maxlength="10"
+                           placeholder="09xxxxxxxx"
+                           oninput="this.value=this.value.replace(/\\D/g,'').slice(0,10)"/>
+                    <small class="bk-err" th:if="${#fields.hasErrors('soDienThoai')}" th:errors="*{soDienThoai}"></small>
+                </label>
+                <label class="bk-field">
+                    <span>Email</span>
+                    <input type="email" th:field="*{email}" autocomplete="email"/>
+                    <small class="bk-err" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small>
+                </label>
+                <label class="bk-field">
+                    <span>Dịch vụ *</span>
+                    <select th:field="*{idDichVu}" id="bk-service">
+                        <option value="">— Chọn dịch vụ —</option>
+                        <option th:each="d : ${dichVuList}"
+                                th:value="${d.id}"
+                                th:text="${d.tenDichVu}"
+                                th:attr="data-duration=${d.thoiLuongPhut != null ? d.thoiLuongPhut : 30}">
+                        </option>
+                    </select>
+                    <small class="bk-err" th:if="${#fields.hasErrors('idDichVu')}" th:errors="*{idDichVu}"></small>
+                </label>
+            </div>
+        </section>
+
+        <section class="bk-section">
+            <h3 class="bk-step">2. Chọn ngày, giờ</h3>
+            <div class="bk-grid2">
+                <label class="bk-field">
+                    <span>Ngày *</span>
+                    <input id="bk-date" type="date" th:field="*{ngay}"/>
+                    <small class="bk-err" th:if="${#fields.hasErrors('ngay')}" th:errors="*{ngay}"></small>
+                </label>
+                <label class="bk-field">
+                    <span>Bác sĩ (không bắt buộc)</span>
+                    <select th:field="*{idBacSi}" id="bk-bacsi">
+                        <option value="">— Bất kỳ —</option>
+                        <option th:each="bs : ${bacSiList}" th:value="${bs.id}" th:text="${bs.hoTen}"></option>
+                    </select>
+                </label>
+            </div>
+
+            <!-- Hidden thời lượng & giờ chọn -->
+            <input type="hidden" id="bk-duration" th:field="*{thoiLuongPhut}" value="30"/>
+            <input type="hidden" id="bk-time" th:field="*{gioBatDau}"/>
+            <div id="bk-slots" class="bk-slots" aria-live="polite"></div>
+            <div id="bk-note" class="bk-note"></div>
+        </section>
+
+        <section class="bk-section">
+            <h3 class="bk-step">3. Mô tả vấn đề</h3>
+            <label class="bk-field">
+                <textarea th:field="*{noiDung}" placeholder="Ví dụ: Nhổ răng khôn, đau răng số 8..."></textarea>
+                <small class="bk-err" th:if="${#fields.hasErrors('noiDung')}" th:errors="*{noiDung}"></small>
+            </label>
+        </section>
+
+        <div class="bk-actions">
+            <button class="bk-btn bk-btn--primary" type="submit">Gửi yêu cầu</button>
+            <a class="bk-btn" href="/">Hủy</a>
+        </div>
+    </form>
+</main>
+
+<script>
+    // ====== cấu hình slot ======
+    const SLOT_STEP_MIN = 30;   // mỗi ô 30 phút
+    const START_HOUR    = 8;    // 08:00
+    const END_HOUR      = 21;   // 21:30 là slot cuối
+
+    const $date    = document.getElementById('bk-date');
+    const $slots   = document.getElementById('bk-slots');
+    const $picked  = document.getElementById('bk-time');
+    const $dur     = document.getElementById('bk-duration');
+    const $note    = document.getElementById('bk-note');
+    const $bacsi   = document.getElementById('bk-bacsi');
+    const $service = document.getElementById('bk-service');
+
+    // ====== helper ======
+    (function lockPastDate(){
+        const today = new Date().toISOString().slice(0,10);
+        $date.setAttribute('min', today);
+    })();
+
+    function formatHM(h, m){
+        return String(h).padStart(2,'0')+':' + String(m).padStart(2,'0');
+    }
+
+    function hmToMinutes(hm){
+        if (!hm) return 0;
+        const parts = hm.split(':');
+        const h = parseInt(parts[0], 10) || 0;
+        const m = parseInt(parts[1], 10) || 0;
+        return h*60 + m;
+    }
+
+    function generateAllSlots(){
+        const list = [];
+        for(let h=START_HOUR; h<=END_HOUR; h++){
+            [0,30].forEach(min=>{
+                if(h===END_HOUR && min>30) return; // dừng ở 21:30
+                list.push(formatHM(h, min));
+            });
+        }
+        return list;
+    }
+
+    // ====== thời lượng theo dịch vụ ======
+    function syncDurationFromService(){
+        if(!$service) return;
+        const opt = $service.options[$service.selectedIndex];
+        let dur = 0;
+        if(opt){
+            const raw = opt.getAttribute('data-duration');
+            if(raw) dur = parseInt(raw, 10);
+        }
+        if(!dur || Number.isNaN(dur)){
+            dur = 30;
+        }
+        $dur.value = dur;
+
+        if($picked.value){
+            $note.innerHTML =
+                `<span class="ok">Đã chọn ${$picked.value} – thời lượng ${$dur.value} phút.</span>`;
+        }
+    }
+
+    // ====== cache lịch hẹn theo bác sĩ + tháng ======
+    // doctorApptCache[doctorId][yyyy-MM] = array DoctorAppointmentDto
+    const doctorApptCache = {};
+
+    async function loadDoctorAppointmentsForMonth(doctorId, year, monthIndex){
+        const key = `${year}-${String(monthIndex+1).padStart(2,'0')}`;
+        if (!doctorApptCache[doctorId]) doctorApptCache[doctorId] = {};
+        if (doctorApptCache[doctorId][key]) {
+            return doctorApptCache[doctorId][key];
+        }
+
+        try {
+            const resp = await fetch(
+                `/nhan-su/api/lich-hen?nhanSuId=${encodeURIComponent(doctorId)}&year=${year}&month=${monthIndex+1}`
+            );
+            if (resp.ok){
+                const data = await resp.json();
+                doctorApptCache[doctorId][key] = Array.isArray(data) ? data : [];
+            } else {
+                doctorApptCache[doctorId][key] = [];
+            }
+        } catch(e){
+            console.error('Lỗi load lịch hẹn bác sĩ', e);
+            doctorApptCache[doctorId][key] = [];
+        }
+        return doctorApptCache[doctorId][key];
+    }
+
+    async function getDoctorAppointmentsForDate(doctorId, dateStr){
+        // dateStr: yyyy-MM-dd
+        const [y, m] = dateStr.split('-');
+        const year  = parseInt(y,10);
+        const monthIndex = parseInt(m,10) - 1;
+        const all = await loadDoctorAppointmentsForMonth(doctorId, year, monthIndex);
+        return all.filter(a => a.date === dateStr);
+    }
+
+    // ====== render slot ======
+    async function renderSlots(){
+        $slots.innerHTML = '';
+        $note.textContent = '';
+        $picked.value = '';
+
+        const date = $date.value;
+        if(!date){
+            $note.textContent = 'Chọn ngày để hiển thị khung giờ.';
+            return;
+        }
+
+        const doctorId = $bacsi && $bacsi.value ? $bacsi.value : null;
+        const dur = parseInt($dur.value || '30', 10);
+
+        // 1. nếu chọn bác sĩ -> lấy toàn bộ lịch hẹn của bác sĩ trong ngày đó
+        let doctorAppts = [];
+        if (doctorId){
+            doctorAppts = await getDoctorAppointmentsForDate(doctorId, date);
+        }
+
+        // 2. API unavailable chung (nếu bạn vẫn dùng cho “đóng cửa phòng khám”)
+        //   nhưng KHÔNG dùng khi chưa chọn bác sĩ để tránh chèn lấn sai.
+        let clinicBusy = [];
+        if (doctorId){ // chỉ áp dụng khi đã chọn bác sĩ
+            try {
+                const resp = await fetch(`/api/lich-hen/unavailable?date=${date}&slot=${SLOT_STEP_MIN}`);
+                if (resp.ok){
+                    const data = await resp.json();
+                    clinicBusy = Array.isArray(data) ? data : [];
+                }
+            } catch(e){
+                console.error('Lỗi lấy unavailable chung', e);
+            }
+        }
+
+        const all = generateAllSlots();
+
+        all.forEach(hhmm=>{
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'slot';
+            btn.textContent = hhmm.replace(':','h');
+
+            const slotStart = hmToMinutes(hhmm);
+            const slotEnd   = slotStart + dur;
+
+            let isBusy = false;
+
+            // 2.1. bận do rule phòng khám (nếu có & đã chọn bác sĩ)
+            if (clinicBusy.includes(hhmm)){
+                isBusy = true;
+            }
+
+            // 2.2. bận do trùng lịch hẹn với bác sĩ đã chọn
+            if (!isBusy && doctorAppts.length){
+                for (const a of doctorAppts){
+                    // các trạng thái không chiếm slot
+                    if (a.status === 'Đã hủy' || a.status === 'Vắng mặt') continue;
+
+                    const apStart = hmToMinutes((a.startTime || '').substring(0,5));
+                    const apEnd   = hmToMinutes((a.endTime   || a.startTime || '').substring(0,5));
+
+                    // overlap: [slotStart, slotEnd) giao với [apStart, apEnd)
+                    if (slotStart < apEnd && slotEnd > apStart){
+                        isBusy = true;
+                        break;
+                    }
+                }
+            }
+
+            if (isBusy){
+                btn.disabled = true;
+                btn.classList.add('slot--busy');
+            }
+
+            btn.addEventListener('click', ()=>{
+                if (btn.disabled) return;
+                document.querySelectorAll('.slot--picked')
+                    .forEach(el=>el.classList.remove('slot--picked'));
+                btn.classList.add('slot--picked');
+                $picked.value = hhmm;
+                $note.innerHTML =
+                    `<span class="ok">Đã chọn ${hhmm} – thời lượng ${dur} phút.</span>`;
+            });
+
+            $slots.appendChild(btn);
+        });
+    }
+
+    $date.addEventListener('change', ()=>{ renderSlots(); });
+
+    if($service){
+        $service.addEventListener('change', ()=>{
+            syncDurationFromService();
+            renderSlots();
+        });
+    }
+
+    if($bacsi){
+        // khi đổi bác sĩ thì render lại slot với logic chồng lịch theo bác sĩ
+        $bacsi.addEventListener('change', ()=>{ renderSlots(); });
+    }
+
+    document.addEventListener('DOMContentLoaded', ()=>{
+        syncDurationFromService();
+        renderSlots();
+    });
+</script>
+
+</body>
+</html>

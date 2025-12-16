@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8"/>
+    <title th:text="'Khách hàng: ' + ${kh.hoTen}">Chi tiết khách hàng</title>
+    <link rel="stylesheet" th:href="@{/css/customer-detail.css}"/>
+</head>
+<body>
+<div class="page page--customer-detail">
+
+    <!-- HEADER + NAV CHUNG -->
+    <div th:replace="app/customer-detail-nav :: customer-detail-nav(${kh}, ${tab})"></div>
+
+    <!-- NỘI DUNG TỔNG QUAN -->
+    <main>
+        <section>
+            <div class="cards">
+                <!-- Thanh toán -->
+                <div class="card">
+                    <h3>Thanh toán</h3>
+
+                    <table class="table">
+                        <tbody>
+                        <tr>
+                            <th style="width:240px">Tổng chi phí điều trị</th>
+                            <td>
+                                <b th:text="${#numbers.formatDecimal((tongChiPhi ?: 0), 0, 'COMMA', 0, 'POINT')}">0</b>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Đã thanh toán (theo hóa đơn)</th>
+                            <td>
+                                <b th:text="${#numbers.formatDecimal((daThanhToan ?: 0), 0, 'COMMA', 0, 'POINT')}">0</b>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Chênh lệch thanh toán</th>
+                            <td>
+                                <span th:text="${#numbers.formatDecimal((chenhLechThanhToan ?: 0), 0, 'COMMA', 0, 'POINT')}">0</span>
+                                <!-- Nếu chênh lệch khác 0 thì cảnh báo nhỏ -->
+                                <span th:if="${chenhLechThanhToan != null and chenhLechThanhToan.compareTo(T(java.math.BigDecimal).ZERO) != 0}"
+                                      style="color:#b91c1c;font-size:12px;margin-left:6px;">
+                  (Lệch, cần kiểm tra lại hóa đơn / điều trị)
+                </span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+
+                    <h4 style="margin:10px 0 6px">Hóa đơn đã thanh toán gần đây</h4>
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>Mã HĐ</th>
+                            <th>Ngày lập</th>
+                            <th>Số tiền</th>
+                            <th>Hình thức</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="hd : ${hoaDonGanDay}">
+                            <td th:text="${hd.maHoaDon}">HD0001</td>
+                            <td th:text="${#temporals.format(hd.ngayLap,'dd/MM/yyyy HH:mm')}">--</td>
+                            <td th:text="${#numbers.formatDecimal((hd.soTien != null ? hd.soTien : 0), 0, 'COMMA', 0, 'POINT')}">0</td>
+                            <td th:text="${hd.hinhThucThanhToan}">Tiền mặt</td>
+                            <td th:text="${hd.trangThai}">Đã thanh toán</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(hoaDonGanDay)}">
+                            <td colspan="5">Chưa có hóa đơn nào được thanh toán.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Lịch hẹn (tóm tắt) -->
+                <div class="card">
+                    <h3>Lịch hẹn</h3>
+                    <div>Sắp tới: <b th:text="${lichHenSapToi ?: 0}">0</b> lịch</div>
+                    <table class="table" style="margin-top:8px">
+                        <thead>
+                        <tr>
+                            <th>Thời gian</th>
+                            <th>Nội dung</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="lh : ${lichHenGanNhat}">
+                            <td th:text="${#temporals.format(lh.thoiGianBatDau,'dd/MM/yyyy HH:mm')}">--</td>
+                            <td th:text="${lh.noiDung}">--</td>
+                            <td th:text="${lh.trangThai}">--</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(lichHenGanNhat)}">
+                            <td colspan="3">Chưa có dữ liệu.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Lịch sử điều trị -->
+                <div class="card">
+                    <h3>Lịch sử điều trị</h3>
+                    <div>Tổng lần điều trị: <b th:text="${tongLanDieuTri ?: 0}">0</b></div>
+                    <table class="table" style="margin-top:8px">
+                        <thead>
+                        <tr>
+                            <th>Ngày</th>
+                            <th>Tình trạng</th>
+                            <th>Nội dung</th>
+                            <th>SL</th>
+                            <th>Đơn giá</th>
+                            <th>Giảm</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="dt : ${dieuTriGanNhat}">
+                            <td th:text="${#temporals.format(dt.ngayDieuTri,'dd/MM/yyyy')}">--</td>
+                            <td th:text="${dt.trangThai}">--</td>
+                            <td th:text="${dt.noiDung}">--</td>
+                            <td th:text="${dt.soLuong}">1</td>
+                            <td th:text="${#numbers.formatDecimal((dt.donGia != null ? dt.donGia : 0), 0, 'COMMA', 0, 'POINT')}">0</td>
+                            <td th:text="${#numbers.formatDecimal((dt.giamGia != null ? dt.giamGia : 0), 0, 'COMMA', 0, 'POINT')}">0</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(dieuTriGanNhat)}">
+                            <td colspan="6">Chưa có dữ liệu.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

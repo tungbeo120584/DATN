@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Thêm danh sách vật tư</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link th:href="@{/css/app.css}" rel="stylesheet">
+    <style>
+        :root{ --brand:#0ea5e9; --brand-600:#0891b2; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --surface:#ffffff; --bg:#f8fafc; }
+        body{background:var(--bg);color:var(--ink);}
+        .wrap{max-width:1200px;margin:24px auto;padding:0 12px}
+        .flex{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+        .sp-between{justify-content:space-between}
+        .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 4px 14px rgba(2,8,23,.06)}
+        table{width:100%;border-collapse:collapse}
+        th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left}
+        th{font-weight:600;color:var(--muted);background:#f1f5f9}
+        input,button{font:inherit}
+        input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+        .btn{padding:10px 14px;border-radius:10px;border:1px solid transparent;background:var(--brand);color:#fff;cursor:pointer}
+        .btn:hover{background:var(--brand-600)}
+        .btn.ghost{background:#fff;color:var(--brand);border-color:var(--brand)}
+        .btn.ghost:hover{background:#f0f9ff}
+        .btn.warn{background:#f59e0b}.btn.warn:hover{background:#d97706}
+        .btn.danger{background:#ef4444}.btn.danger:hover{background:#dc2626}
+        .btn.mini{padding:6px 10px;font-size:.9rem}
+        .mt{margin-top:16px}
+        .muted{color:var(--muted)}
+        .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+        @media (max-width:900px){ .grid{grid-template-columns:1fr} }
+        .alert{padding:10px;border-radius:10px;margin-top:12px}
+        .alert.success{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}
+        .alert.error{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
+        .badge{padding:3px 8px;border-radius:999px;border:1px solid #fed7aa;background:#fffbeb;color:#9a3412}
+        .toolbar{gap:8px}
+        .help{font-size:.9rem;color:var(--muted)}
+        textarea{width:100%;min-height:140px;padding:10px;border:1px solid var(--line);border-radius:10px}
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div class="flex sp-between">
+        <h2 style="margin:0">Thêm danh sách vật tư</h2>
+        <div class="toolbar flex">
+            <a class="btn ghost" th:href="@{/vattu}">← Quay lại Kho vật tư</a>
+            <button class="btn" id="btn-add-row">+ Thêm dòng</button>
+            <button class="btn warn" id="btn-paste-excel">Dán từ Excel</button>
+            <button class="btn danger" id="btn-clear">Xoá hết</button>
+        </div>
+    </div>
+
+    <div th:if="${success}" class="alert success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert error" th:text="${error}"></div>
+
+    <!-- Hướng dẫn -->
+    <div class="card mt">
+        <div class="grid">
+            <div>
+                <div class="help">
+                    <b>Gợi ý nhập nhanh:</b><br>
+                    1) Nhấn <b>Dán từ Excel</b> → dán bảng có cột <i>Mã, Tên, ĐVT, Nhà cung cấp, Tồn (tuỳ chọn)</i>.<br>
+                    2) Hoặc bấm <b>+ Thêm dòng</b> và gõ trực tiếp từng dòng.<br>
+                    3) Mã vật tư cần <u>duy nhất</u>; nếu để trống Tồn, hệ thống mặc định = 0.
+                </div>
+            </div>
+            <div>
+                <span class="badge">Tip</span> Bạn có thể dán dữ liệu dạng TSV/CSV; trang sẽ tự tách cột.
+            </div>
+        </div>
+    </div>
+
+    <!-- Bảng nhập liệu -->
+    <form class="card mt" method="post" th:action="@{/vattu/bulk-create}" id="bulk-form">
+        <div style="overflow:auto">
+            <table id="tbl">
+                <thead>
+                <tr>
+                    <th style="width:160px">Mã vật tư *</th>
+                    <th>Tên vật tư *</th>
+                    <th style="width:120px">ĐVT *</th>
+                    <th>Nhà cung cấp</th>
+                    <th style="width:110px">Tồn (tuỳ chọn)</th>
+                    <th style="width:80px">Xoá</th>
+                </tr>
+                </thead>
+                <tbody id="tbody">
+                <!-- hàng mẫu ban đầu -->
+                <tr>
+                    <td><input name="maVatTu[]" placeholder="VD: VT001" required></td>
+                    <td><input name="tenVatTu[]" placeholder="Tên vật tư" required></td>
+                    <td><input name="donViTinh[]" placeholder="Hộp/Tuýp/..." required></td>
+                    <td><input name="nhaCungCap[]" placeholder="(tuỳ chọn)"></td>
+                    <td><input type="number" min="0" name="soLuongTon[]" placeholder="0"></td>
+                    <td><button type="button" class="btn mini danger btn-del">Xóa</button></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="flex mt" style="justify-content:space-between">
+            <div class="help">Dòng có dấu * là bắt buộc. Trang sẽ kiểm tra trùng <b>Mã vật tư</b> trước khi gửi.</div>
+            <div class="flex" style="gap:8px">
+                <button type="button" class="btn ghost" id="btn-validate">Kiểm tra trùng mã</button>
+                <button type="submit" class="btn">Lưu tất cả</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Dialog Dán Excel -->
+<div class="wrap mt" id="excel-pane" style="display:none">
+    <div class="card">
+        <div class="flex sp-between">
+            <h3 style="margin:0">Dán dữ liệu từ Excel</h3>
+            <button class="btn ghost" id="btn-close-paste">Đóng</button>
+        </div>
+        <div class="help mt">Dán bảng gồm các cột: Mã | Tên | ĐVT | Nhà cung cấp | Tồn (tuỳ chọn). Mỗi dòng một vật tư.</div>
+        <textarea id="excel-input" class="mt" placeholder="VT001\tGăng tay y tế\tHộp\tABC Medical\t20"></textarea>
+        <div class="flex mt" style="justify-content:flex-end">
+            <button class="btn" id="btn-apply-paste">Chèn vào bảng</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const $ = (s, r=document) => r.querySelector(s);
+    const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+
+    const tbody = $('#tbody');
+    const tpl = () => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+      <td><input name="maVatTu[]" placeholder="VD: VT001" required></td>
+      <td><input name="tenVatTu[]" placeholder="Tên vật tư" required></td>
+      <td><input name="donViTinh[]" placeholder="Hộp/Tuýp/..." required></td>
+      <td><input name="nhaCungCap[]" placeholder="(tuỳ chọn)"></td>
+      <td><input type="number" min="0" name="soLuongTon[]" placeholder="0"></td>
+      <td><button type="button" class="btn mini danger btn-del">Xóa</button></td>`;
+        return tr;
+    };
+
+    function bindRowEvents(tr){
+        tr.querySelector('.btn-del').addEventListener('click', () => {
+            if (tbody.children.length === 1) return; // giữ lại ít nhất 1 dòng
+            tr.remove();
+        });
+    }
+
+    // Add row
+    $('#btn-add-row').addEventListener('click', () => {
+        const tr = tpl();
+        tbody.appendChild(tr);
+        bindRowEvents(tr);
+    });
+
+    // First row delete binding
+    bindRowEvents(tbody.querySelector('tr'));
+
+    // Clear all
+    $('#btn-clear').addEventListener('click', () => {
+        if (!confirm('Xoá tất cả các dòng nhập liệu?')) return;
+        tbody.innerHTML = '';
+        const tr = tpl();
+        tbody.appendChild(tr);
+        bindRowEvents(tr);
+    });
+
+    // Paste from Excel
+    const pane = $('#excel-pane');
+    $('#btn-paste-excel').addEventListener('click', ()=> pane.style.display='block');
+    $('#btn-close-paste').addEventListener('click', ()=> pane.style.display='none');
+
+    function parseTSVorCSV(text){
+        const lines = text.trim().split(/\r?\n/);
+        const rows = [];
+        for (const line of lines){
+            // tách theo tab trước, nếu không có tab thì tách theo dấu phẩy
+            const cells = line.includes('\t') ? line.split('\t') : line.split(',');
+            rows.push(cells.map(c => c.trim()));
+        }
+        return rows;
+    }
+
+    $('#btn-apply-paste').addEventListener('click', ()=>{
+        const txt = $('#excel-input').value;
+        if (!txt.trim()) return;
+        const rows = parseTSVorCSV(txt);
+        for (const r of rows){
+            const tr = tpl();
+            const [ma, ten, dvt, ncc, ton] = r;
+            tr.querySelector('input[name="maVatTu[]"]').value = ma || '';
+            tr.querySelector('input[name="tenVatTu[]"]').value = ten || '';
+            tr.querySelector('input[name="donViTinh[]"]').value = dvt || '';
+            tr.querySelector('input[name="nhaCungCap[]"]').value = ncc || '';
+            tr.querySelector('input[name="soLuongTon[]"]').value = (ton && !isNaN(ton)) ? Number(ton) : '';
+            tbody.appendChild(tr);
+            bindRowEvents(tr);
+        }
+        pane.style.display='none';
+        $('#excel-input').value = '';
+    });
+
+    // Validate duplicate codes within the form
+    $('#btn-validate').addEventListener('click', ()=>{
+        const codes = $$('input[name="maVatTu[]"]').map(i=>i.value.trim()).filter(Boolean);
+        const seen = new Set(), dups = new Set();
+        for (const c of codes){ if(seen.has(c)) dups.add(c); seen.add(c); }
+        if (dups.size){
+            alert('Trùng mã trong biểu mẫu: ' + Array.from(dups).join(', '));
+        } else {
+            alert('Không thấy trùng mã trong biểu mẫu.');
+        }
+    });
+
+    // Final submit: basic client-side required check
+    $('#bulk-form').addEventListener('submit', (e)=>{
+        const rows = $$('#tbody tr');
+        if (!rows.length){ e.preventDefault(); alert('Không có dòng nào để lưu.'); return; }
+        // đảm bảo có ít nhất 1 dòng hợp lệ
+        const ok = rows.some(tr=>{
+            const ma = tr.querySelector('input[name="maVatTu[]"]').value.trim();
+            const ten = tr.querySelector('input[name="tenVatTu[]"]').value.trim();
+            const dvt = tr.querySelector('input[name="donViTinh[]"]').value.trim();
+            return ma && ten && dvt;
+        });
+        if (!ok){ e.preventDefault(); alert('Cần ít nhất 1 dòng có đủ: Mã, Tên, ĐVT.'); }
+    });
+</script>
+</body>
+</html>

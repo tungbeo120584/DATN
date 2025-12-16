@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Quản lý thuốc</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}"/>
+  <style>
+    /* Biến màu cho tone mới */
+    :root {
+      --primary-color: #0ea5e9; /* Xanh chủ đạo mới: 0ea5e9 */
+      --primary-dark: #0284c7; /* Xanh đậm hơn */
+      --secondary-bg: #f8fafc; /* Nền phụ rất nhẹ */
+      --text-color: #1f2937; /* Xanh đen */
+      --border-color: #e5e7eb; /* Viền mặc định/xám */
+      --danger-color: #ef4444; /* Đỏ cảnh báo */
+      --danger-hover: #dc2626; /* Đỏ đậm hơn khi hover */
+    }
+
+    /* Reset và tổng thể */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #ffffff; /* NỀN TRANG MÀU TRẮNG */
+      color: var(--text-color);
+      margin: 0;
+    }
+
+    .page-wrap { padding: 24px; max-width: 1200px; margin: 0 auto; }
+
+    /* Header và Toolbar */
+    .page-header {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom: 24px;
+      padding: 16px 20px;
+      background-color: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--border-color); /* Thêm viền nhẹ */
+    }
+    .page-header h1 {
+      font-size: 24px;
+      margin:0;
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+    .toolbar { display:flex; gap:12px; align-items:center; }
+
+    /* Ô tìm kiếm và Select */
+    .search-input {
+      border-radius: 6px;
+      border: 1px solid var(--border-color); /* Viền xám */
+      padding: 8px 12px;
+      font-size: 14px;
+      transition: all 0.3s ease;
+    }
+    .search-input:focus {
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.2);
+      outline: none;
+    }
+
+    /* Bảng dữ liệu */
+    .table-wrap {
+      background: #fff;
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--border-color); /* Thêm viền nhẹ */
+      overflow-x: auto;
+    }
+    table {
+      width:100%;
+      border-collapse:collapse;
+      font-size: 14px;
+    }
+    th, td {
+      padding: 10px 15px;
+      border-bottom: 1px solid #f3f4f6; /* Viền bảng rất nhẹ */
+      text-align: left;
+    }
+    th {
+      text-align:left;
+      background: var(--secondary-bg); /* Nền phụ rất nhẹ cho tiêu đề */
+      color: var(--primary-dark);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    tbody tr:hover {
+      background-color: #f9fafb; /* Hover nhẹ */
+    }
+
+    /* Badge loại thuốc */
+    .badge-loai {
+      display:inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: #e0f2fe; /* Xanh nhạt dựa trên màu chủ đạo */
+      color: var(--primary-dark);
+      font-weight: 500;
+    }
+
+    /* Các nút chung */
+    .actions { display:flex; gap:6px; }
+    .btn {
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      padding: 8px 12px;
+      font-size: 13px;
+      cursor:pointer;
+      background:#fff;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn:hover {
+      background-color: #f9fafb;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Nút Primary (Thêm thuốc) */
+    .btn-primary {
+      background: var(--primary-color);
+      color:#fff;
+      border-color: var(--primary-color);
+    }
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      border-color: var(--primary-dark);
+    }
+
+    /* Nút Danger (Xóa) */
+    .btn-danger {
+      background: var(--danger-color);
+      color:#fff;
+      border-color: var(--danger-color);
+    }
+    .btn-danger:hover {
+      background: var(--danger-hover);
+      border-color: var(--danger-hover);
+    }
+
+    /* Nút nhỏ (Sửa/Xóa) */
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+    /* Nút Sửa: */
+    .btn-sm:not(.btn-danger) {
+      background-color: #ffffff;
+      color: var(--text-color);
+      border: 1px solid var(--border-color);
+    }
+    .btn-sm:not(.btn-danger):hover {
+      background-color: #f3f4f6;
+    }
+
+
+    /* Phân trang */
+    .pagination {
+      margin-top: 20px;
+      display:flex;
+      gap: 4px;
+      justify-content:flex-end;
+      align-items: center;
+    }
+    .pagination a, .pagination span {
+      min-width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      border-radius: 6px;
+      border: 1px solid #e5e7eb; /* NÚT MẶC ĐỊNH MÀU XÁM */
+      text-decoration:none;
+      color: var(--text-color);
+      background-color: #ffffff;
+      transition: all 0.3s ease;
+    }
+    .pagination a:hover {
+      background: #f3f4f6;
+      border-color: #d1d5db; /* Xám đậm hơn khi hover */
+    }
+
+    /* Lớp active cho trang hiện tại */
+    .pagination .active {
+      background: var(--primary-color);
+      border-color: var(--primary-color);
+      color:#fff;
+      font-weight: 600;
+    }
+    .pagination .active span {
+      color: inherit;
+      border: none;
+      padding: 0;
+      display: contents;
+    }
+
+
+    /* Footer của bảng khi không có dữ liệu */
+    .table-wrap tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+  </style>
+</head>
+<body>
+<div class="page-wrap">
+  <div class="page-header">
+    <h1>Quản lý thuốc</h1>
+    <div class="toolbar">
+      <form th:action="@{/thuoc}" method="get" style="display:flex; gap:6px; align-items:center;">
+        <input class="search-input" type="text" name="q" placeholder="Tìm theo mã / tên thuốc"
+               th:value="${q}">
+        <select name="size" class="search-input" onchange="this.form.submit()">
+          <option th:value="10" th:selected="${size == 10}">10 / trang</option>
+          <option th:value="25" th:selected="${size == 25}">25 / trang</option>
+          <option th:value="50" th:selected="${size == 50}">50 / trang</option>
+        </select>
+        <button type="submit" class="btn">Tìm kiếm</button>
+      </form>
+      <a th:href="@{/thuoc/create}" class="btn btn-primary">+ Thêm thuốc</a>
+      <a th:href="@{/loai-thuoc}" class="btn btn-primary">Loại thuốc</a>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+      <tr>
+        <th>#</th>
+        <th>Mã thuốc</th>
+        <th>Tên thuốc</th>
+        <th>Loại thuốc</th>
+        <th>Số lượng tồn</th>
+        <th>ĐVT</th>
+        <th>Giá bán</th>
+        <th>Ghi chú</th>
+        <th style="width:90px;">Thao tác</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr th:if="${pageData == null or pageData.empty}">
+        <td colspan="9" style="text-align:center; padding:16px;">Chưa có dữ liệu thuốc</td>
+      </tr>
+      <tr th:each="t, stat : ${pageData}">
+        <td th:text="${stat.index + 1 + pageData.number * pageData.size}"></td>
+        <td th:text="${t.maThuoc}"></td>
+        <td th:text="${t.tenThuoc}"></td>
+        <td>
+          <span class="badge-loai" th:text="${t.loaiThuoc.tenLoaiThuoc}"></span>
+        </td>
+        <td th:text="${t.soLuongTon}"></td>
+        <td th:text="${t.donViTinh}"></td>
+        <td th:text="${#numbers.formatDecimal(t.giaBan, 0, 'COMMA', 0, 'POINT')}"></td>
+        <td th:text="${t.ghiChu}"></td>
+        <td>
+          <div class="actions">
+            <a th:href="@{'/thuoc/' + ${t.id} + '/edit'}" class="btn btn-sm">Sửa</a>
+            <form th:action="@{'/thuoc/' + ${t.id} + '/delete'}" method="post"
+                  onsubmit="return confirm('Bạn chắc chắn muốn xóa thuốc này?');">
+              <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+
+    <!-- Phân trang -->
+    <div class="pagination" th:if="${pageData != null and pageData.totalPages > 1}">
+      <a th:if="${!pageData.first}"
+         th:href="@{/thuoc(page=${pageData.number - 1}, q=${q}, size=${size})}">&laquo;</a>
+
+      <span th:each="i : ${#numbers.sequence(0, pageData.totalPages - 1)}"
+            th:classappend="${i} == ${pageData.number} ? 'active'">
+        <a th:if="${i != pageData.number}"
+           th:href="@{/thuoc(page=${i}, q=${q}, size=${size})}"
+           th:text="${i + 1}"></a>
+        <span th:if="${i == pageData.number}"
+              th:text="${i + 1}"></span>
+      </span>
+
+      <a th:if="${!pageData.last}"
+         th:href="@{/thuoc(page=${pageData.number + 1}, q=${q}, size=${size})}">&raquo;</a>
+    </div>
+  </div>
+</div>
+</body>
+</html>

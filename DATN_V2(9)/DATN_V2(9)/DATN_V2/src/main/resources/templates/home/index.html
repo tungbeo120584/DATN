@@ -1,0 +1,215 @@
+<!-- src/main/resources/templates/home/index.html -->
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Trang chủ – Hệ thống phòng khám</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <style>
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+            background: #f3f4f6;
+            margin: 0;
+        }
+        .home-wrap {
+            padding: 16px 20px 32px;
+        }
+        .home-header {
+            margin-bottom: 18px;
+        }
+        .home-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 4px;
+        }
+        .home-sub {
+            font-size: 13px;
+            color: #6b7280;
+        }
+        .home-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 14px;
+            margin-top: 14px;
+        }
+        .home-card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 14px 16px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+            border: 1px solid #e5e7eb;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 115px;
+        }
+        .home-card-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #111827;
+        }
+        .home-card-desc {
+            font-size: 12px;
+            color: #6b7280;
+            margin-bottom: 10px;
+        }
+        .home-card a {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            border: 1px solid #d1d5db;
+            text-decoration: none;
+            color: #2563eb;
+            background: #eff6ff;
+        }
+        .home-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+            font-size: 12px;
+            color: #6b7280;
+        }
+        .pill {
+            padding: 3px 7px;
+            border-radius: 999px;
+            background: #e5e7eb;
+            font-size: 11px;
+        }
+    </style>
+</head>
+<body>
+<div class="home-wrap">
+    <div class="home-header">
+        <div class="home-title">Trang chủ hệ thống phòng khám nha khoa</div>
+        <div class="home-sub">
+            Quản lý khách hàng, lịch hẹn, khám &amp; điều trị, thanh toán… trên một màn hình duy nhất.
+            <span th:text="'Hôm nay: ' + ${#temporals.format(today, 'dd/MM/yyyy')}"></span>
+        </div>
+    </div>
+
+    <!-- Khối điều hướng nhanh tới các module chính -->
+    <div class="home-grid">
+        <!-- Khách hàng -->
+        <div class="home-card">
+            <div>
+                <div class="home-card-title">Hồ sơ khách hàng</div>
+                <div class="home-card-desc">
+                    Xem, thêm, chỉnh sửa thông tin khách hàng, lịch sử khám và điều trị.
+                </div>
+            </div>
+            <div>
+                <div class="home-meta">
+                    <span class="pill">Quản lý</span>
+                    <span class="pill">Bác sĩ</span>
+                    <span class="pill">Lễ tân</span>
+                </div>
+                <a th:href="@{/khach-hang}" target="_top">
+                    Mở danh sách khách hàng →
+                </a>
+            </div>
+        </div>
+
+        <!-- Lịch hẹn -->
+        <div class="home-card">
+            <div>
+                <div class="home-card-title">Lịch hẹn</div>
+                <div class="home-card-desc">
+                    Quản lý lịch hẹn theo ngày, theo bác sĩ; xem nhanh lịch hôm nay và sắp tới.
+                </div>
+            </div>
+            <div>
+                <div class="home-meta">
+                    <span class="pill">Quản lý</span>
+                    <span class="pill">Bác sĩ</span>
+                    <span class="pill">Lễ tân</span>
+                    <span class="pill">Trợ thủ</span>
+                </div>
+                <a th:href="@{/lich-hen}" target="_top">
+                    Mở lịch hẹn →
+                </a>
+            </div>
+        </div>
+
+        <!-- Khám & điều trị -->
+        <div class="home-card">
+            <div>
+                <div class="home-card-title">Khám &amp; điều trị</div>
+                <div class="home-card-desc">
+                    Ghi nhận từng lần khám, chỉ định dịch vụ, theo dõi tiến trình điều trị.
+                </div>
+            </div>
+            <div>
+                <div class="home-meta">
+                    <span class="pill">Quản lý</span>
+                    <span class="pill">Bác sĩ</span>
+                </div>
+                <a th:href="@{/kham-dieu-tri}" target="_top">
+                    Vào màn hình khám &amp; điều trị →
+                </a>
+            </div>
+        </div>
+
+        <!-- Thanh toán / Hóa đơn -->
+        <div class="home-card">
+            <div>
+                <div class="home-card-title">Thanh toán &amp; hóa đơn</div>
+                <div class="home-card-desc">
+                    Tạo hóa đơn, ghi nhận thanh toán, xem lịch sử thu tiền theo từng bệnh nhân.
+                </div>
+            </div>
+            <div>
+                <div class="home-meta">
+                    <span class="pill">Quản lý</span>
+                    <span class="pill">Lễ tân</span>
+                </div>
+                <a th:href="@{/hoa-don}" target="_top">
+                    Quản lý hóa đơn →
+                </a>
+            </div>
+        </div>
+
+        <!-- Dịch vụ / Thủ thuật -->
+        <div class="home-card">
+            <div>
+                <div class="home-card-title">Dịch vụ &amp; thủ thuật</div>
+                <div class="home-card-desc">
+                    Cấu hình bảng giá dịch vụ, thủ thuật nha khoa để sử dụng khi chỉ định điều trị.
+                </div>
+            </div>
+            <div>
+                <div class="home-meta">
+                    <span class="pill">Quản lý</span>
+                </div>
+                <a th:href="@{/dich-vu}" target="_top">
+                    Quản lý dịch vụ →
+                </a>
+            </div>
+        </div>
+
+        <!-- Doanh thu / Báo cáo -->
+        <div class="home-card">
+            <div>
+                <div class="home-card-title">Báo cáo &amp; doanh thu</div>
+                <div class="home-card-desc">
+                    Xem thống kê doanh thu theo ngày, tuần, tháng; theo bác sĩ &amp; dịch vụ.
+                </div>
+            </div>
+            <div>
+                <div class="home-meta">
+                    <span class="pill">Quản lý</span>
+                </div>
+                <a th:href="@{/doanh-thu}" target="_top">
+                    Xem báo cáo →
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

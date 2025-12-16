@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Quản lý lịch hẹn</title>
+    <link rel="stylesheet" th:href="@{/css/lichhen.css}"/>
+</head>
+<body>
+<main class="lk-wrap">
+
+    <!-- ============== HEADER ============== -->
+    <section class="cal-wrap">
+        <div class="cal-header">
+            <div class="cal-header-left">
+                <div class="cal-title">Lịch hẹn</div>
+
+                <!-- Tabs -->
+                <div class="cal-tabs">
+                    <a class="cal-tab"
+                       th:classappend="${calendarMode == 'day'} ? ' cal-tab--active' : ''"
+                       th:href="@{|/lich-hen?mode=${viewMode}&calendarMode=day&date=${selectedDate}|}">
+                        Ngày
+                    </a>
+                    <a class="cal-tab"
+                       th:classappend="${calendarMode == 'week'} ? ' cal-tab--active' : ''"
+                       th:href="@{|/lich-hen?mode=${viewMode}&calendarMode=week&date=${selectedDate}|}">
+                        Tuần
+                    </a>
+                    <a class="cal-tab"
+                       th:classappend="${calendarMode == 'month'} ? ' cal-tab--active' : ''"
+                       th:href="@{|/lich-hen?mode=${viewMode}&calendarMode=month&date=${selectedDate}|}">
+                        Tháng
+                    </a>
+                </div>
+            </div>
+
+            <!-- Toggle + Date Nav -->
+            <div style="display:flex;align-items:center;gap:12px">
+                <div class="lk-viewtoggle">
+                    <a class="vt-btn"
+                       th:classappend="${viewMode == 'calendar'} ? ' vt-btn--active' : ''"
+                       th:href="@{|/lich-hen?mode=calendar&calendarMode=${calendarMode}&date=${selectedDate}|}">
+                        Lịch
+                    </a>
+                    <a class="vt-btn"
+                       th:classappend="${viewMode == 'list'} ? ' vt-btn--active' : ''"
+                       th:href="@{|/lich-hen?mode=list&calendarMode=${calendarMode}&date=${selectedDate}|}">
+                        Danh sách
+                    </a>
+                </div>
+
+                <div class="cal-date-nav">
+                    <button class="cal-nav-btn" type="button" onclick="shiftCalendar(-1)">‹</button>
+                    <input class="cal-date-input" type="date"
+                           th:value="${selectedDate}"
+                           onchange="onChangeCalendarDate(this.value)"/>
+                    <button class="cal-nav-btn" type="button" onclick="shiftCalendar(1)">›</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- METRICS -->
+        <div class="lk-metrics lk-metrics--compact">
+            <!-- giữ nguyên -->
+        </div>
+
+        <!-- TOOLBAR -->
+        <div class="lk-toolbar">
+            <!-- giữ nguyên -->
+        </div>
+
+        <!-- ==================== VIEW CALENDAR ==================== -->
+        <div th:if="${viewMode == 'calendar'}">
+
+            <!-- DATA ẨN CHO JS -->
+            <div id="cal-data"
+                 th:data-date="${selectedDate}"
+                 th:data-mode="${calendarMode}">
+                <div class="cal-data-item"
+                     th:each="ev : ${calendarItems}"
+                     th:data-id="${ev.id}"
+                     th:data-start="${#temporals.format(ev.thoiGianBatDau,'yyyy-MM-dd''T''HH:mm')}"
+                     th:data-end="${#temporals.format(ev.thoiGianKetThuc,'yyyy-MM-dd''T''HH:mm')}"
+                     th:data-status="${ev.trangThai}"
+                     th:data-ten="${ev.khachHang != null ? ev.khachHang.hoTen : 'Khách lẻ'}"
+                     th:data-phone="${ev.khachHang != null ? ev.khachHang.soDienThoai : ''}"
+                     th:data-bacsi-ten="${ev.bacSi != null ? ev.bacSi.hoTen : 'Chưa chỉ định'}"
+                     th:data-dichvu="${ev.dichVu != null ? ev.dichVu.tenDichVu : ev.noiDung}"
+                     th:data-arrived-at="${ev.thoiGianDen != null} ? ${#temporals.format(ev.thoiGianDen,'yyyy-MM-dd''T''HH:mm:ss')} : ''"
+                     th:data-exam-at="${ev.thoiGianBatDauDieuTri != null} ? ${#temporals.format(ev.thoiGianBatDauDieuTri,'yyyy-MM-dd''T''HH:mm:ss')} : ''"
+                     th:data-done-at="${ev.thoiGianHoanThanh != null} ? ${#temporals.format(ev.thoiGianHoanThanh,'yyyy-MM-dd''T''HH:mm:ss')} : ''">
+                </div>
+            </div>
+
+            <!-- BODY CALENDAR -->
+            <div class="cal-body" th:switch="${calendarMode}">
+
+                <!-- DAY -->
+                <div class="cal-grid" th:case="'day'" id="cal-day">
+                    <div class="cal-time-col" id="cal-time-col-day"></div>
+                    <div class="cal-main">
+                        <div class="cal-main-inner" id="cal-main-day"></div>
+                    </div>
+                </div>
+
+                <!-- WEEK -->
+                <div class="cal-grid" th:case="'week'" id="cal-week">
+                    <div class="cal-time-col" id="cal-time-col-week"></div>
+                    <div class="cal-main">
+                        <div class="cal-main-inner" id="cal-main-week"></div>
+                    </div>
+                </div>
+
+                <!-- MONTH -->
+                <div th:case="'month'" id="cal-month">
+                    <div class="cal-month-grid" id="cal-month-grid"></div>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- ==================== VIEW LIST ==================== -->
+        <div th:if="${viewMode == 'list'}">
+            <!-- giữ nguyên -->
+        </div>
+
+    </section>
+</main>
+
+<!-- ==================== MENU 3 CHẤM ==================== -->
+<div class="apm-backdrop" id="apm-backdrop"></div>
+
+<div class="apm-menu" id="apm-menu">
+    <div class="apm-menu-header">
+        <div class="apm-menu-titlegroup">
+            <div class="apm-menu-title">Trạng thái hẹn</div>
+            <div class="apm-menu-sub" id="apm-subtitle">Chọn để cập nhật nhanh</div>
+        </div>
+        <div class="apm-menu-actions">
+            <button type="button" id="apm-edit-btn">✏️</button>
+            <button type="button" id="apm-delete-btn" style="color:#dc2626">🗑</button>
+        </div>
+    </div>
+
+    <div class="apm-menu-body">
+        <button type="button" class="apm-item" data-status="Chưa đến">Chưa đến</button>
+        <button type="button" class="apm-item" data-status="Đã đến">Đã đến</button>
+        <button type="button" class="apm-item" data-status="Đang khám">Đang khám</button>
+        <button type="button" class="apm-item" data-status="Hoàn thành">Hoàn thành</button>
+        <button type="button" class="apm-item apm-item--danger" data-status="Đã hủy">Hủy lịch hẹn</button>
+        <button type="button" class="apm-item" data-status="Hẹn lại">Hẹn lại sau</button>
+    </div>
+</div>
+
+<!-- POPUP -->
+<div th:insert="~{lichhen/popup-lichhen :: cancelAndRescheduleModals}"></div>
+
+<!-- JS -->
+<script th:src="@{/js/lichhen.js}"></script>
+
+</body>
+</html>

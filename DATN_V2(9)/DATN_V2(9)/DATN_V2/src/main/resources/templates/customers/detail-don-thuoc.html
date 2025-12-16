@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+  <meta charset="UTF-8"/>
+  <title th:text="|Đơn thuốc – ${kh.hoTen}|">Đơn thuốc</title>
+
+  <link rel="stylesheet" th:href="@{/css/customer-detail.css}"/>
+  <link rel="stylesheet" th:href="@{/css/app.css}"/>
+
+  <style>
+    .wrap{padding:16px}
+    .panel{background:#fff;border-radius:12px;border:1px solid #e5e7eb;margin-bottom:16px}
+    .panel-hd{padding:10px 14px;border-bottom:1px solid #e5e7eb;display:flex;justify-content:space-between;align-items:center}
+    .panel-bd{padding:10px 14px}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th,td{padding:8px 10px;border-bottom:1px solid #e5e7eb}
+    th{background:#f9fafb;text-align:left;font-weight:600}
+    .btn{border-radius:8px;padding:6px 12px;font-size:13px;border:1px solid transparent;cursor:pointer}
+    .btn-primary{background:#2563eb;color:#fff}
+    .btn-outline{background:#fff;border-color:#d1d5db;color:#111827}
+    .badge{font-size:11px;padding:2px 8px;border-radius:999px;background:#eff6ff;color:#1d4ed8}
+  </style>
+</head>
+
+<body>
+
+<!-- HEADER + NAV: dùng fragment trong templates/app -->
+<div th:replace="app/customer-detail-nav :: customer-detail-nav(${kh}, ${tab})"></div>
+
+<div class="wrap">
+
+  <div class="panel">
+    <div class="panel-hd">
+      <span style="font-weight:600">Đơn thuốc của bệnh nhân</span>
+      <a th:href="@{|/don-thuoc/${kh.id}/create|}" class="btn btn-primary">+ Thêm đơn thuốc</a>
+    </div>
+
+    <div class="panel-bd">
+      <table>
+        <thead>
+        <tr>
+          <th>ID</th>
+          <th>Tên đơn</th>
+          <th>Ngày kê</th>
+          <th>Bác sĩ</th>
+          <th>Số thuốc</th>
+          <th>Tổng tiền</th>
+          <th>Ghi chú</th>
+          <th style="width:140px"></th>
+        </tr>
+        </thead>
+        <tbody>
+
+        <tr th:each="d : ${donThuocList}">
+          <td th:text="${d.id}"></td>
+          <td th:text="${d.tenDonThuoc} ?: 'Không đặt tên'"></td>
+          <td th:text="${#temporals.format(d.ngayKeDon, 'dd/MM/yyyy')}"></td>
+          <td th:text="${d.bacSi.hoTen}"></td>
+          <td>
+                        <span class="badge"
+                              th:text="${#lists.size(d.chiTietList)} + ' thuốc'"></span>
+          </td>
+          <td th:text="${#numbers.formatDecimal(tongTienMap[d.id], 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+
+          <td th:text="${d.ghiChu}"></td>
+          <td style="white-space:nowrap">
+          <td th:text="${d.ghiChu}"></td>
+          <td style="white-space:nowrap">
+            <a th:href="@{|/don-thuoc/${kh.id}/${d.id}|}" class="btn btn-outline">Chi tiết</a>
+            <a th:href="@{|/don-thuoc/${kh.id}/${d.id}/edit|}" class="btn btn-outline">Sửa</a>
+            <form th:action="@{|/don-thuoc/${kh.id}/${d.id}/delete|}"
+                  method="post"
+                  style="display:inline"
+                  onsubmit="return confirm('Xóa đơn thuốc này?');">
+              <button type="submit" class="btn btn-outline">Xóa</button>
+            </form>
+          </td>
+        </tr>
+
+        <tr th:if="${#lists.isEmpty(donThuocList)}">
+          <td colspan="7" style="text-align:center;color:#6b7280;padding:20px">
+            Khách hàng chưa có đơn thuốc nào.<br/>
+            <a th:href="@{|/don-thuoc/${kh.id}/create|}">
+              ➕ Tạo đơn thuốc đầu tiên
+            </a>
+          </td>
+        </tr>
+
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<body>
+<div th:fragment="modal">
+    <div style="margin-bottom:8px">
+        <div style="font-size:13px;font-weight:600"
+             th:text="${dichVu.tenDichVu}">Tên dịch vụ</div>
+        <div style="font-size:12px;color:#64748b">
+            Loại:
+            <span th:text="${dichVu.loai != null ? dichVu.loai.tenLoaiDichVu : '-'}">-</span> ·
+            Đơn giá hiện tại:
+            <strong th:text="${#numbers.formatDecimal(dichVu.donGia,0,'COMMA',0,'POINT')}">0</strong> VNĐ
+        </div>
+    </div>
+
+    <table style="width:100%;border-collapse:separate;border-spacing:0;font-size:13px">
+        <thead>
+        <tr style="background:#f3f4f6">
+            <th style="padding:8px 10px;text-align:left">Ngày hiệu lực</th>
+            <th style="padding:8px 10px;text-align:right">Giá cũ</th>
+            <th style="padding:8px 10px;text-align:right">Giá mới</th>
+            <th style="padding:8px 10px;text-align:left">Người sửa</th>
+            <th style="padding:8px 10px;text-align:left">Ghi chú</th>
+        </tr>
+        </thead>
+        <tbody th:if="${items != null and #lists.size(items) > 0}">
+        <tr th:each="ls : ${items}">
+            <td style="padding:8px 10px;border-top:1px solid #e5e7eb"
+                th:text="${#temporals.format(ls.ngayHieuLuc, 'dd/MM/yyyy')}">
+                01/10/2025
+            </td>
+            <td style="padding:8px 10px;border-top:1px solid #e5e7eb;text-align:right"
+                th:text="${ls.donGiaCu != null ? #numbers.formatDecimal(ls.donGiaCu,0,'COMMA',0,'POINT') : '-'}">
+                -
+            </td>
+            <td style="padding:8px 10px;border-top:1px solid #e5e7eb;text-align:right"
+                th:text="${#numbers.formatDecimal(ls.donGiaMoi,0,'COMMA',0,'POINT')}">
+                100.000
+            </td>
+            <td style="padding:8px 10px;border-top:1px solid #e5e7eb"
+                th:text="${ls.nguoiSua != null ? ls.nguoiSua.hoTen : '-'}">
+                Admin
+            </td>
+            <td style="padding:8px 10px;border-top:1px solid #e5e7eb"
+                th:text="${ls.ghiChu}">
+                Ghi chú
+            </td>
+        </tr>
+        </tbody>
+        <tbody th:if="${items == null or #lists.size(items) == 0}">
+        <tr>
+            <td colspan="5"
+                style="padding:12px 10px;text-align:center;color:#64748b;border-top:1px solid #e5e7eb">
+                Chưa có lịch sử giá cho dịch vụ này.
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <div style="margin-top:12px;text-align:right">
+        <button type="button"
+                onclick="document.getElementById('modal-close').click()"
+                style="border-radius:10px;border:1px solid #e5e7eb;background:#fff;padding:7px 11px;font-size:13px;cursor:pointer">
+            Đóng
+        </button>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!-- src/main/resources/templates/auth/login.html -->
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Đăng nhập – Nha khoa</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <style>
+        body {
+            background: #e5e7eb;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+        }
+        .login-wrap {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .login-card {
+            background: #fff;
+            padding: 24px 28px;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(15, 23, 42, 0.15);
+            width: 100%;
+            max-width: 420px;
+        }
+        .login-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            text-align: center;
+        }
+        .login-sub {
+            font-size: 13px;
+            color: #6b7280;
+            text-align: center;
+            margin-bottom: 18px;
+        }
+        .field {
+            margin-bottom: 14px;
+        }
+        label {
+            display: block;
+            font-size: 13px;
+            margin-bottom: 4px;
+            font-weight: 500;
+        }
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: 10px;
+            border: 1px solid #d1d5db;
+            font-size: 14px;
+        }
+        .btn-primary {
+            width: 100%;
+            padding: 9px 0;
+            border-radius: 999px;
+            border: none;
+            background: #2563eb;
+            color: #fff;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .alert {
+            font-size: 13px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+        .alert-error {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+        .alert-success {
+            background: #dcfce7;
+            color: #166534;
+        }
+    </style>
+</head>
+<body>
+<div class="login-wrap">
+    <div class="login-card">
+        <div class="login-title">Hệ thống phòng khám nha khoa</div>
+        <div class="login-sub">Đăng nhập để quản lý lịch hẹn và điều trị</div>
+
+        <!-- Thông báo lỗi / logout -->
+        <div th:if="${param.error}" class="alert alert-error">
+            Sai email hoặc mật khẩu, vui lòng thử lại.
+        </div>
+        <div th:if="${param.logout}" class="alert alert-success">
+            Bạn đã đăng xuất khỏi hệ thống.
+        </div>
+
+        <form th:action="@{/login}" method="post">
+            <div class="field">
+                <label for="username">Email</label>
+                <input type="text" id="username" name="username" placeholder="nhanvien@nhakhoa.vn" autocomplete="username">
+            </div>
+            <div class="field">
+                <label for="password">Mật khẩu</label>
+                <input type="password" id="password" name="password" placeholder="••••••••" autocomplete="current-password">
+            </div>
+            <button type="submit" class="btn-primary">Đăng nhập</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

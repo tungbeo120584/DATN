@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Báo cáo & Quản lý Doanh thu</title>
+    <link rel="stylesheet" th:href="@{/css/lankham.css}"/>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root{--line:#e5e7eb;--muted:#64748b;--card:#fff}
+        body{background:#f8fafc}
+        .wrap{padding:16px}
+        .panel{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:16px}
+        .panel-hd{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+        .panel-bd{padding:12px 14px}
+        .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+        .filters input,.filters select{padding:6px 10px;border:1px solid var(--line);border-radius:8px}
+        .btn{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;text-decoration:none;cursor:pointer}
+        .btn--primary{background:#2563eb;border-color:#2563eb;color:#fff}
+        .cards{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+        .stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+        .stat small{color:#64748b;font-weight:600}
+        .stat .v{font-size:24px;font-weight:800;margin-top:6px}
+        .table{width:100%;border-collapse:separate;border-spacing:0}
+        .table thead th{background:#f3f4f6;padding:10px 12px;text-align:left}
+        .table tbody td{padding:10px 12px;border-top:1px solid var(--line)}
+        canvas{width:100%;max-width:100%;height:320px}
+    </style>
+</head>
+<body>
+<main class="wrap">
+    <h2 style="margin:6px 0 14px">Báo cáo & Quản lý Doanh thu</h2>
+
+    <!-- ========== BỘ LỌC ========== -->
+    <section class="panel">
+        <div class="panel-hd">
+            <strong>Bộ lọc dữ liệu</strong>
+        </div>
+        <div class="panel-bd">
+            <form method="get" th:action="@{/doanh-thu}" class="filters">
+                <label>Từ ngày</label>
+                <input type="date" name="from" th:value="${from}"/>
+                <label>Đến ngày</label>
+                <input type="date" name="to" th:value="${to}"/>
+
+                <label>Hình thức thanh toán</label>
+                <select name="hinhThuc">
+                    <option value="" th:selected="${hinhThuc == null or hinhThuc == ''}">Tất cả</option>
+                    <option th:each="ht : ${hinhThucOptions}"
+                            th:value="${ht}"
+                            th:text="${ht}"
+                            th:selected="${ht == hinhThuc}"></option>
+                </select>
+
+                <label>Trạng thái</label>
+                <select name="status">
+                    <option th:each="st : ${statusOptions}"
+                            th:value="${st}"
+                            th:text="${st == '' ? 'Tất cả' : st}"
+                            th:selected="${st == status}"></option>
+                </select>
+
+                <label>Bác sĩ / Người tạo</label>
+                <select name="bacSiId">
+                    <option value="" th:selected="${bacSiId == null}">Tất cả</option>
+                    <option th:each="ns : ${nhanSuList}"
+                            th:value="${ns.id}"
+                            th:text="${ns.hoTen}"
+                            th:selected="${bacSiId != null && ns.id == bacSiId}"></option>
+                </select>
+
+                <button type="submit" class="btn btn--primary">Áp dụng</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- ========== KPI (Tổng quan) ========== -->
+    <section class="cards" style="margin-bottom:14px">
+        <div class="stat">
+            <small>Tổng doanh thu</small>
+            <div class="v" th:text="${#numbers.formatDecimal((kpi.tongDoanhThu?:0),0,'COMMA',0,'POINT')}">0</div>
+        </div>
+        <div class="stat">
+            <small>Số hóa đơn</small>
+            <div class="v" th:text="${kpi.soHoaDon?:0}">0</div>
+        </div>
+        <div class="stat">
+            <small>Trung bình / hóa đơn</small>
+            <div class="v" th:text="${#numbers.formatDecimal((kpi.trungBinh?:0),0,'COMMA',0,'POINT')}">0</div>
+        </div>
+        <div class="stat">
+            <small>Đã thu (Tiền mặt)</small>
+            <div class="v" th:text="${#numbers.formatDecimal((kpi.daThuTienMat?:0),0,'COMMA',0,'POINT')}">0</div>
+        </div>
+        <div class="stat">
+            <small>CK / Thẻ</small>
+            <div class="v">
+                <span th:text="${#numbers.formatDecimal((kpi.daThuChuyenKhoan?:0),0,'COMMA',0,'POINT')}">0</span>
+                /
+                <span th:text="${#numbers.formatDecimal((kpi.daThuThe?:0),0,'COMMA',0,'POINT')}">0</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== SO SÁNH DOANH THU ========== -->
+    <section class="panel" style="margin-bottom:16px">
+        <div class="panel-hd">
+            <strong>So sánh doanh thu</strong>
+        </div>
+        <div class="panel-bd">
+            <!-- Form so sánh -->
+            <form method="get" th:action="@{/doanh-thu}" class="filters">
+                <!-- giữ nguyên các filter hiện tại -->
+                <input type="hidden" name="from" th:value="${from}"/>
+                <input type="hidden" name="to" th:value="${to}"/>
+                <input type="hidden" name="hinhThuc" th:value="${hinhThuc}"/>
+                <input type="hidden" name="status" th:value="${status}"/>
+                <input type="hidden" name="bacSiId" th:value="${bacSiId}"/>
+                <input type="hidden" name="groupBy" th:value="${groupBy}"/>
+
+                <label>So sánh theo</label>
+                <select name="cheDoSoSanh">
+                    <option value=""      th:selected="${cheDoSoSanh == null or cheDoSoSanh == ''}">Không so sánh</option>
+                    <option value="day"   th:selected="${cheDoSoSanh == 'day'}">Ngày</option>
+                    <option value="week"  th:selected="${cheDoSoSanh == 'week'}">Tuần</option>
+                    <option value="month" th:selected="${cheDoSoSanh == 'month'}">Tháng</option>
+                    <option value="year"  th:selected="${cheDoSoSanh == 'year'}">Năm</option>
+                </select>
+
+                <label>Ngày gốc</label>
+                <input type="date" name="ngayGoc" th:value="${ngayGoc}"/>
+
+                <button type="submit" class="btn btn--primary">So sánh</button>
+            </form>
+
+            <!-- Kết quả so sánh -->
+            <div th:if="${soSanh != null}" style="margin-top:14px">
+                <div style="margin-bottom:6px;color:#64748b;font-size:13px">
+                    <span th:text="'Chế độ: ' + ${soSanh.cheDo}"></span>
+                    &nbsp;•&nbsp;
+                    <span th:text="'Hiện tại: ' + ${soSanh.khoangHienTai}"></span>
+                    &nbsp;vs&nbsp;
+                    <span th:text="'Kỳ trước: ' + ${soSanh.khoangTruocDo}"></span>
+                </div>
+                <div class="cards" style="grid-template-columns:repeat(4,1fr);gap:10px">
+                    <div class="stat">
+                        <small>Doanh thu kỳ hiện tại</small>
+                        <div class="v"
+                             th:text="${#numbers.formatDecimal((soSanh.doanhThuHienTai?:0),0,'COMMA',0,'POINT')}">0</div>
+                    </div>
+                    <div class="stat">
+                        <small>Doanh thu kỳ trước</small>
+                        <div class="v"
+                             th:text="${#numbers.formatDecimal((soSanh.doanhThuTruocDo?:0),0,'COMMA',0,'POINT')}">0</div>
+                    </div>
+                    <div class="stat">
+                        <small>Chênh lệch</small>
+                        <div class="v"
+                             th:text="${#numbers.formatDecimal((soSanh.chenhlech?:0),0,'COMMA',0,'POINT')}">0</div>
+                    </div>
+                    <div class="stat">
+                        <small>Tỷ lệ tăng/giảm (%)</small>
+                        <div class="v"
+                             th:style="${soSanh.tyLe != null && soSanh.tyLe < 0 ? 'color:#dc2626' : 'color:#16a34a'}"
+                             th:text="${soSanh.tyLe}">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div th:if="${soSanh == null}" style="margin-top:10px;color:#9ca3af;font-size:13px">
+                Chọn <b>So sánh theo</b> và <b>Ngày gốc</b> rồi bấm <b>So sánh</b> để xem kết quả.
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== Biểu đồ (Chart.js) ========== -->
+    <section class="panel">
+        <div class="panel-hd"><strong>Biểu đồ doanh thu theo nhóm</strong></div>
+        <div class="panel-bd">
+            <canvas id="chartDoanhThu"></canvas>
+            <p style="font-size:12px;color:#9ca3af;margin-top:8px">
+                Cột: Tổng doanh thu theo <span th:text="${groupLabel}">nhóm</span>,
+                đường: Tỷ lệ % của từng nhóm so với tổng.
+            </p>
+        </div>
+    </section>
+
+    <!-- ========== BÁO CÁO CHI TIẾT ========== -->
+    <section class="panel" style="margin-top:16px">
+        <div class="panel-hd">
+            <h3 style="margin:0">Báo cáo chi tiết</h3>
+            <form method="get" th:action="@{/doanh-thu}" class="filters">
+                <input type="hidden" name="from" th:value="${from}"/>
+                <input type="hidden" name="to" th:value="${to}"/>
+                <input type="hidden" name="hinhThuc" th:value="${hinhThuc}"/>
+                <input type="hidden" name="bacSiId" th:value="${bacSiId}"/>
+                <input type="hidden" name="status" th:value="${status}"/>
+                <input type="hidden" name="cheDoSoSanh" th:value="${cheDoSoSanh}"/>
+                <input type="hidden" name="ngayGoc" th:value="${ngayGoc}"/>
+
+                <label>Nhóm theo</label>
+                <select name="groupBy">
+                    <option value="day"     th:selected="${groupBy=='day'}">Ngày</option>
+                    <option value="week"    th:selected="${groupBy=='week'}">Tuần</option>
+                    <option value="month"   th:selected="${groupBy=='month'}">Tháng</option>
+                    <option value="quarter" th:selected="${groupBy=='quarter'}">Quý</option>
+                    <option value="year"    th:selected="${groupBy=='year'}">Năm</option>
+                    <option value="doctor"  th:selected="${groupBy=='doctor'}">Bác sĩ</option>
+                    <option value="method"  th:selected="${groupBy=='method'}">Hình thức thanh toán</option>
+                </select>
+                <button class="btn btn--primary" type="submit">Xem báo cáo</button>
+
+                <a class="btn"
+                   th:href="@{/doanh-thu/export-report(from=${from},to=${to},hinhThuc=${hinhThuc},status=${status},bacSiId=${bacSiId},groupBy=${groupBy})}">
+                    ⬇ Xuất file CSV
+                </a>
+            </form>
+        </div>
+        <div class="panel-bd">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th th:text="${groupLabel}">Nhóm</th>
+                    <th>Số hóa đơn</th>
+                    <th>Tổng doanh thu</th>
+                    <th>Trung bình / HĐ</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r, idx : ${baoCao}">
+                    <td th:text="${idx.index + 1}">1</td>
+                    <td th:text="${r.tenNhom}">-</td>
+                    <td th:text="${r.soHoaDon}">0</td>
+                    <td th:text="${#numbers.formatDecimal((r.tongTien?:0),0,'COMMA',0,'POINT')}">0</td>
+                    <td th:text="${#numbers.formatDecimal((r.trungBinh?:0),0,'COMMA',0,'POINT')}">0</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(baoCao)}">
+                    <td colspan="5" style="text-align:center;color:#6b7280">Không có dữ liệu trong khoảng thời gian này.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<script th:inline="javascript">
+    /* Biểu đồ doanh thu theo nhóm với Chart.js (cột + % line) */
+    (function () {
+        const raw = /*[[${baoCao}]]*/ [];
+        if (!raw || raw.length === 0) {
+            return;
+        }
+        const labels = raw.map(x => x.tenNhom);
+        const values = raw.map(x => x.tongTien || 0);
+        const tong = values.reduce((a, b) => a + (b || 0), 0);
+        const percents = values.map(v => {
+            if (!tong) return 0;
+            return (v / tong * 100);
+        });
+
+        const ctx = document.getElementById('chartDoanhThu').getContext('2d');
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        type: 'bar',
+                        label: 'Tổng doanh thu',
+                        data: values,
+                        yAxisID: 'y',
+                        borderWidth: 1
+                    },
+                    {
+                        type: 'line',
+                        label: 'Tỷ lệ (%)',
+                        data: percents,
+                        yAxisID: 'y1',
+                        tension: 0.3,
+                        pointRadius: 3
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                interaction: {
+                    mode: 'index',
+                    intersect: false
+                },
+                plugins: {
+                    legend: {
+                        position: 'top'
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function (ctx) {
+                                if (ctx.dataset.yAxisID === 'y1') {
+                                    return ctx.dataset.label + ': ' + ctx.parsed.y.toFixed(2) + ' %';
+                                }
+                                return ctx.dataset.label + ': ' + ctx.parsed.y.toLocaleString();
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Doanh thu'
+                        }
+                    },
+                    y1: {
+                        beginAtZero: true,
+                        position: 'right',
+                        grid: {
+                            drawOnChartArea: false
+                        },
+                        title: {
+                            display: true,
+                            text: 'Tỷ lệ (%)'
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            maxRotation: 60,
+                            minRotation: 0,
+                            autoSkip: true,
+                            maxTicksLimit: 10
+                        }
+                    }
+                }
+            }
+        });
+    })();
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8"/>
+    <title th:text="'Khách hàng: ' + ${kh.hoTen}">Chi tiết khách hàng</title>
+    <link rel="stylesheet" th:href="@{/css/customer-detail.css}"/>
+</head>
+<body>
+<div class="page page--customer-detail">
+
+    <!-- HEADER + NAV CHUNG -->
+    <div th:replace="app/customer-detail-nav :: customer-detail-nav(${kh}, ${tab})"></div>
+
+    <!-- NỘI DUNG THÔNG TIN CHUNG -->
+    <main>
+        <section>
+            <div class="card">
+                <h3>Thông tin khách hàng</h3>
+                <div class="kv" style="margin-top:8px">
+                    <div class="label">Mã hồ sơ</div><div th:text="${kh.id}">-</div>
+                    <div class="label">Họ tên</div><div th:text="${kh.hoTen}">-</div>
+                    <div class="label">Số điện thoại</div><div th:text="${kh.soDienThoai}">-</div>
+                    <div class="label">Giới tính</div><div th:text="${kh.gioiTinh} ?: '-'">-</div>
+                    <div class="label">Ngày sinh</div>
+                    <div th:text="${kh.ngaySinh != null ? #temporals.format(kh.ngaySinh,'dd/MM/yyyy') : '-'}">-</div>
+                    <div class="label">Email</div><div th:text="${kh.email} ?: '-'">-</div>
+                    <div class="label">CCCD</div><div th:text="${kh.cccd} ?: '-'">-</div>
+                    <div class="label">Nghề nghiệp</div><div th:text="${kh.ngheNghiep} ?: '-'">-</div>
+                    <div class="label">Địa chỉ</div><div th:text="${kh.diaChi} ?: '-'">-</div>
+                    <div class="label">Người tạo hồ sơ</div>
+                    <div th:text="${kh.nhanSuTao != null ? kh.nhanSuTao.hoTen : '-'}">-</div>
+                    <div class="label">Ghi chú</div><div th:text="${kh.ghiChu} ?: '-'">-</div>
+                    <div class="label">Ngày tạo</div><div th:text="${#temporals.format(kh.ngayTao,'dd/MM/yyyy HH:mm')}">-</div>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

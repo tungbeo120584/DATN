@@ -1,0 +1,165 @@
+<!-- src/main/resources/templates/dieutri/_form.html -->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<body>
+<div th:fragment="form">
+    <h3 th:text="${id} == null ? 'Thêm mục điều trị' : |Sửa mục #${id}|"></h3>
+
+    <form th:action="${id} == null ? @{/dieu-tri} : @{/dieu-tri/{id}(id=${id})}"
+          th:object="${form}"
+          method="post"
+          class="form-grid">
+
+        <!-- hidden -->
+        <input type="hidden" th:field="*{idKhachHang}"/>
+        <input type="hidden" th:if="${_csrf != null}"
+               th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+        <input type="hidden" name="redirect" th:if="${redirect != null}" th:value="${redirect}"/>
+
+        <!-- Ngày điều trị -->
+        <div class="form-row">
+            <label>Ngày điều trị</label>
+            <input type="date" th:field="*{ngayDieuTri}"
+                   required/>
+        </div>
+
+        <!-- Dịch vụ -->
+        <div class="form-row">
+            <label>Dịch vụ</label>
+            <select id="dv" th:field="*{idDichVu}" required
+                    onchange="(function(){
+                var sel=document.getElementById('dv');
+                var g=document.getElementById('gia');
+                var opt=sel && sel.selectedOptions? sel.selectedOptions[0]:null;
+                var p=opt? +(opt.getAttribute('data-price')||0):0;
+                if(opt){ g.value=p; }
+                var q=+document.getElementById('sl').value||0;
+                var d=+document.getElementById('gg').value||0;
+                var tt=q*(+g.value||0);
+                document.getElementById('tt').textContent=tt.toLocaleString('vi-VN');
+                document.getElementById('tcp').textContent=(tt-d).toLocaleString('vi-VN');
+              })();">
+                <option value="">-- Chọn dịch vụ --</option>
+                <option th:each="x : ${dichVuList}"
+                        th:value="${x.id}"
+                        th:data-price="${x.donGia}"
+                        th:text="${x.tenDichVu}">
+                </option>
+            </select>
+        </div>
+
+        <!-- Bác sĩ -->
+        <div class="form-row">
+            <label>Bác sĩ</label>
+            <select th:field="*{idBacSi}" required>
+                <option value="">-- Chọn --</option>
+                <option th:each="bs : ${bacSiList}"
+                        th:value="${bs.id}"
+                        th:text="${bs.hoTen}"></option>
+            </select>
+        </div>
+
+        <!-- Trợ thủ -->
+        <div class="form-row">
+            <label>Trợ thủ</label>
+            <select th:field="*{idTroThu}">
+                <option value="">-- Không --</option>
+                <option th:each="tt : ${troThuList}"
+                        th:value="${tt.id}"
+                        th:text="${tt.hoTen}"></option>
+            </select>
+        </div>
+
+        <!-- Răng số -->
+        <div class="form-row">
+            <label>Răng số</label>
+            <input type="text" th:field="*{rangSo}"/>
+        </div>
+
+        <!-- Nội dung -->
+        <div class="form-row form-row--full">
+            <label>Nội dung thủ thuật</label>
+            <textarea rows="2" th:field="*{noiDung}"></textarea>
+        </div>
+
+        <!-- Số lượng -->
+        <div class="form-row">
+            <label>Số lượng</label>
+            <input type="number" id="sl" min="1"
+                   th:field="*{soLuong}" required
+                   oninput="(function(){
+               var q=+document.getElementById('sl').value||0;
+               var p=+document.getElementById('gia').value||0;
+               var d=+document.getElementById('gg').value||0;
+               var tt=q*p;
+               document.getElementById('tt').textContent=tt.toLocaleString('vi-VN');
+               document.getElementById('tcp').textContent=(tt-d).toLocaleString('vi-VN');
+             })();"/>
+        </div>
+
+        <!-- Đơn giá -->
+        <div class="form-row">
+            <label>Đơn giá</label>
+            <input type="number" id="gia" step="1000" min="0"
+                   th:field="*{donGia}" required
+                   oninput="(function(){
+               var q=+document.getElementById('sl').value||0;
+               var p=+document.getElementById('gia').value||0;
+               var d=+document.getElementById('gg').value||0;
+               var tt=q*p;
+               document.getElementById('tt').textContent=tt.toLocaleString('vi-VN');
+               document.getElementById('tcp').textContent=(tt-d).toLocaleString('vi-VN');
+             })();"/>
+        </div>
+
+        <!-- Giảm giá -->
+        <div class="form-row">
+            <label>Giảm giá</label>
+            <input type="number" id="gg" step="1000" min="0"
+                   th:field="*{giamGia}" required
+                   oninput="(function(){
+               var q=+document.getElementById('sl').value||0;
+               var p=+document.getElementById('gia').value||0;
+               var d=+document.getElementById('gg').value||0;
+               var tt=q*p;
+               document.getElementById('tt').textContent=tt.toLocaleString('vi-VN');
+               document.getElementById('tcp').textContent=(tt-d).toLocaleString('vi-VN');
+             })();"/>
+        </div>
+
+        <!-- Trạng thái -->
+        <div class="form-row">
+            <label>Trạng thái</label>
+            <select th:field="*{trangThai}" required>
+                <option value="Kế hoạch">Kế hoạch</option>
+                <option value="Đang thực hiện">Đang thực hiện</option>
+                <option value="Hoàn thành">Hoàn thành</option>
+            </select>
+        </div>
+
+        <!-- TÍNH SẴN bằng server + JS cập nhật tiếp -->
+        <div class="form-row form-row--full"
+             th:with="
+                q=(${form.soLuong}?:0),
+                p=(${form.donGia}?:0),
+                d=(${form.giamGia}?:0),
+                tt=${q}*${p},
+                tcp=${tt}-${d}"
+             style="margin-top:6px;color:#334155">
+            <span>Thành tiền: </span>&nbsp;
+            <b id="tt" th:text="${#numbers.formatDecimal(tt,0,'COMMA',0,'POINT')}">0</b>&nbsp;&nbsp;
+            <span>Tổng chi phí: </span>&nbsp;
+            <b id="tcp" th:text="${#numbers.formatDecimal(tcp,0,'COMMA',0,'POINT')}">0</b>
+        </div>
+
+        <div class="actions">
+            <button type="submit" class="btn btn--primary">Lưu</button>
+            <a th:if="${redirect != null}" th:href="${redirect}" class="btn btn--ghost">Hủy</a>
+            <a th:if="${redirect == null}"
+               th:href="@{|/dieu-tri?khId=${form.idKhachHang}|}"
+               class="btn btn--ghost">Hủy</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>

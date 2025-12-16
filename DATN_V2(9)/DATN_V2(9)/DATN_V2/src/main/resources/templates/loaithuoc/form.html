@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title th:text="${formTitle}">Loại thuốc</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}"/>
+  <style>
+    .page-wrap { padding:16px; max-width:520px; margin:0 auto; }
+    .card {
+      background:#fff;
+      border-radius:12px;
+      padding:16px;
+      box-shadow:0 1px 3px rgba(0,0,0,.06);
+    }
+    .card-header {
+      display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;
+    }
+    .card-header h1 { font-size:20px; margin:0; }
+    .form-group {
+      display:flex; flex-direction:column; gap:4px; margin-bottom:10px;
+    }
+    label { font-size:13px; font-weight:600; }
+    input {
+      border-radius:8px; border:1px solid #e5e7eb; padding:7px 10px; font-size:13px;
+    }
+    .card-footer {
+      margin-top:16px; display:flex; justify-content:flex-end; gap:8px;
+    }
+    .btn {
+      border-radius:8px; border:1px solid #e5e7eb; padding:7px 14px;
+      font-size:13px; cursor:pointer; background:#fff; text-decoration:none; color:#111827;
+    }
+    .btn-primary {
+      background:#2563eb; color:#fff; border-color:#2563eb;
+    }
+  </style>
+</head>
+<body>
+<div class="page-wrap">
+  <div class="card">
+    <div class="card-header">
+      <h1 th:text="${formTitle}">Loại thuốc</h1>
+      <a th:href="@{/loai-thuoc}" class="btn">Quay lại</a>
+    </div>
+
+    <div th:if="${error}" style="color:#dc2626; margin-bottom:8px;"
+         th:text="${error}"></div>
+
+    <form th:action="${actionUrl}" th:object="${lt}" method="post">
+      <div class="form-group">
+        <label for="tenLoaiThuoc">Tên loại thuốc <span style="color:#dc2626">*</span></label>
+        <!-- TÊN FIELD PHẢI ĐÚNG: tenLoaiThuoc -->
+        <input id="tenLoaiThuoc"
+               type="text"
+               th:field="*{tenLoaiThuoc}"
+               required>
+      </div>
+
+      <div class="card-footer">
+        <button type="submit" class="btn btn-primary">Lưu</button>
+        <a th:href="@{/loai-thuoc}" class="btn">Hủy</a>
+      </div>
+    </form>
+  </div>
+</div>
+</body>
+</html>

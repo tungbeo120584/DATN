@@ -1,0 +1,518 @@
+:root {
+  --bg: #fff;
+  --muted: #64748b;
+  --line: #e5e7eb;
+  --line2: #f1f5f9;
+  --text: #0f172a;
+  --brand: #2563eb;
+  --success: #16a34a;
+  --danger: #dc2626;
+  --warn: #ca8a04;
+  --info: #0891b2;
+}
+
+/* RESET */
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font: 14px/1.45 system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+  color: var(--text);
+  background: #fafafa;
+}
+
+/* COMMON */
+.link { color: #2563eb; text-decoration: none; }
+.link:hover { text-decoration: underline; }
+
+/* WRAPPER */
+.lk-wrap {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 12px 16px;
+}
+
+/* BUTTONS */
+.btn {
+  height: 34px;
+  display:flex;align-items:center;gap:8px;
+  padding:0 12px;
+  border:1px solid var(--line);
+  background:#fff;
+  border-radius:8px;
+  cursor:pointer;
+  text-decoration:none;
+  color:inherit;
+}
+.btn--primary {background:var(--brand);border-color:var(--brand);color:#fff;}
+.btn--ghost {background:#f8fafc;}
+
+/* SELECT CUSTOM */
+.select {
+  appearance:none;
+  padding-right:28px;
+  background-image:
+          linear-gradient(45deg,transparent 50%,#64748b 50%),
+          linear-gradient(135deg,#64748b 50%,transparent 50%),
+          linear-gradient(to right,transparent,transparent);
+  background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%,0 0;
+  background-size:6px 6px,6px 6px,2.5em 2.5em;
+  background-repeat:no-repeat;
+}
+
+/* METRICS */
+.lk-metrics {display:grid;gap:8px;margin-bottom:10px;}
+.lk-metrics--compact {grid-template-columns:repeat(5,1fr);}
+.metric {
+  background:#fff;border:1px solid var(--line);
+  border-radius:10px;padding:8px 10px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.metric__label {color:var(--muted);}
+.metric__value {font-weight:600;}
+@media (max-width:1100px){.lk-metrics--compact{grid-template-columns:repeat(3,1fr);} }
+@media (max-width:700px){.lk-metrics--compact{grid-template-columns:repeat(2,1fr);} }
+@media (max-width:520px){.lk-metrics--compact{grid-template-columns:1fr;} }
+
+/* TOOLBAR */
+.lk-toolbar{
+  display:flex;gap:8px;align-items:center;
+  justify-content:space-between;margin-bottom:10px;
+}
+.lk-search{
+  flex:1;display:flex;gap:8px;align-items:center;
+  border:1px solid var(--line);
+  border-radius:10px;background:#fff;padding:0 10px;
+}
+.lk-search input{
+  flex:1;height:36px;border:0;outline:none;background:transparent;
+}
+.lk-actions{display:flex;gap:8px;align-items:center;}
+
+/* TABLE - LIST VIEW */
+.lk-tablewrap {
+  background:#fff;border:1px solid var(--line);
+  border-radius:12px;overflow:hidden;
+}
+.lk-table {width:100%;border-collapse:separate;border-spacing:0;}
+.lk-table th {
+  background:#f3f4f6;text-align:left;padding:10px;
+  border-bottom:1px solid var(--line);
+}
+.lk-table td {
+  padding:10px;border-bottom:1px solid var(--line2);
+  vertical-align:top;white-space:nowrap;
+}
+.lk-table .empty {
+  padding:24px;text-align:center;color:var(--muted);
+}
+.td-actions {display:flex;align-items:center;gap:6px;justify-content:center;}
+.iconbtn{
+  width:32px;height:32px;border:1px solid var(--line);
+  background:#fff;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;
+}
+
+/* BADGES (STATUS COLORS) */
+.badge {
+  display:inline-flex;height:28px;align-items:center;
+  padding:0 10px;border-radius:30px;
+  background:#f1f5f9;color:#0f172a;
+  border:1px solid var(--line);
+}
+.badge--success {background:#ecfdf5;border-color:#bbf7d0;color:#065f46;}
+.badge--danger  {background:#fef2f2;border-color:#fecaca;color:#7f1d1d;}
+.badge--warn    {background:#fffbeb;border-color:#fde68a;color:#78350f;}
+.badge--info    {background:#ecfeff;border-color:#a5f3fc;color:#134e4a;}
+.badge--exam    {background:#e0f2fe;border-color:#bfdbfe;color:#1e3a8a;}
+.badge--muted   {background:#f1f5f9;color:#475569;}
+.badge--reschedule {
+  background:#ede9fe;
+  border-color:#ddd6fe;
+  color:#4c1d95;
+}
+
+/* PAGINATION */
+.lk-pager{
+  display:flex;align-items:center;gap:12px;
+  margin:10px 2px;
+}
+.page-now {
+  display:flex;min-width:32px;height:32px;
+  align-items:center;justify-content:center;
+  border:1px solid var(--brand);
+  background:var(--brand);color:#fff;border-radius:8px;
+}
+
+/* VIEW TOGGLE */
+.lk-viewtoggle {display:flex;align-items:center;gap:4px;}
+.lk-viewtoggle .vt-btn{
+  height:32px;padding:0 12px;border-radius:999px;
+  border:1px solid var(--line);background:#f8fafc;
+  font-size:13px;cursor:pointer;color:var(--muted);
+  text-decoration:none;
+}
+.lk-viewtoggle .vt-btn--active {
+  background:var(--brand);border-color:var(--brand);color:#fff;
+}
+
+/* CALENDAR SHELL */
+.cal-wrap {
+  margin-top:10px;border:1px solid var(--line);
+  border-radius:12px;background:#fff;
+}
+.cal-header {
+  display:flex;align-items:center;
+  justify-content:space-between;padding:10px 12px;
+  border-bottom:1px solid var(--line);
+}
+.cal-tabs{display:inline-flex;background:#f3f4f6;border-radius:999px;padding:2px;}
+.cal-tab{
+  font-size:13px;padding:4px 10px;border-radius:999px;
+  cursor:pointer;color:var(--muted);text-decoration:none;
+}
+.cal-tab--active{
+  background:#fff;color:var(--brand);
+  box-shadow:0 0 0 1px #dbeafe;
+}
+
+/* DATE NAV */
+.cal-date-nav{display:flex;align-items:center;gap:6px;}
+.cal-nav-btn{
+  width:26px;height:26px;border-radius:999px;border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  background:#fff;
+}
+.cal-date-input{
+  height:30px;border-radius:8px;border:1px solid var(--line);
+  padding:0 8px;font-size:13px;
+}
+
+/* CALENDAR GRID */
+.cal-grid{
+  display:grid;grid-template-columns:60px 1fr;
+  font-size:12px;color:var(--muted);
+  max-height:calc(100vh - 220px);
+  overflow:auto;
+}
+.cal-time-col{
+  border-right:1px solid var(--line);
+  background:#f9fafb;padding-top:36px;
+}
+.cal-time-slot{
+  height:28px;display:flex;
+  align-items:flex-start;justify-content:flex-end;
+  padding-right:6px;font-size:11px;position:relative;
+}
+.cal-main{position:relative;}
+
+/* ----- EVENT BLOCKS ----- */
+.cal-event, .cal-event-block{
+  border-radius:6px;padding:3px 5px;
+  font-size:11px;overflow:hidden;cursor:default;
+  background:#e0f2fe;border:1px solid #bae6fd;
+}
+.cal-event--done     {background:#ecfdf5;border-color:#bbf7d0;color:#065f46;}
+.cal-event--cancel   {background:#fef2f2;border-color:#fecaca;color:#7f1d1d;}
+.cal-event--pending  {background:#fffbeb;border-color:#fde68a;color:#78350f;}
+.cal-event--inprogress,
+.cal-event--exam     {background:#e5e7eb;border-color:#d1d5db;color:#111827;}
+.cal-event--info     {background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a;}
+.cal-event--muted    {background:#f9fafb;border-color:#e5e7eb;color:#475569;}
+
+.cal-event-title-row{
+  display:flex;align-items:center;justify-content:space-between;gap:4px;
+}
+.cal-event-title{font-weight:600;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cal-event-meta{
+  margin-top:2px;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.cal-event--reschedule{
+  background:#ede9fe;
+  border-color:#c4b5fd;
+  color:#4c1d95;
+}
+
+/* cho các ô nhỏ trong tháng */
+.cal-event-mini.cal-event--reschedule{
+  background:#ede9fe;
+  border-color:#c4b5fd;
+  color:#4c1d95;
+}
+
+
+/* ----- DAY VIEW HEADER ----- */
+.cal-day-header{
+  display:grid;position:sticky;top:0;z-index:3;
+  background:#f9fafb;border-bottom:1px solid #e5e7eb;
+}
+.cal-day-header-cell{
+  padding:6px 8px;text-align:center;font-size:12px;font-weight:600;
+}
+
+/* ----- WEEK VIEW ----- */
+.cal-week-col{border-right:1px solid #e5e7eb;}
+.cal-week-col-head{
+  height:32px;display:flex;align-items:center;justify-content:center;
+  background:#f9fafb;border-bottom:1px solid #e5e7eb;
+  position:sticky;top:0;z-index:3;font-weight:600;font-size:12px;color:#111827;
+}
+.cal-week-col-body{position:relative;margin-top:4px;}
+
+/* ----- MONTH VIEW ----- */
+.cal-month-grid{
+  display:grid;grid-template-columns:repeat(7,1fr);
+  border-top:1px solid var(--line);
+  border-left:1px solid var(--line);
+  font-size:12px;
+}
+.cal-month-cell{
+  min-height:90px;border-right:1px solid var(--line);
+  border-bottom:1px solid var(--line);padding:4px 5px;position:relative;
+}
+.cal-month-date{font-weight:600;font-size:11px;margin-bottom:2px;}
+.cal-month-body{margin-top:2px;}
+
+.cal-event-mini{
+  margin-top:2px;font-size:11px;padding:1px 3px;
+  border-radius:4px;background:#e0f2fe;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  cursor:pointer;
+}
+
+/* apply status colors for month */
+.cal-event-mini.cal-event--done    {background:#ecfdf5;border-color:#bbf7d0;color:#065f46;}
+.cal-event-mini.cal-event--cancel  {background:#fef2f2;border-color:#fecaca;color:#7f1d1d;}
+.cal-event-mini.cal-event--pending {background:#fffbeb;border-color:#fde68a;color:#78350f;}
+.cal-event-mini.cal-event--inprogress,
+.cal-event-mini.cal-event--exam    {background:#e5e7eb;border-color:#d1d5db;color:#111827;}
+.cal-event-mini.cal-event--info    {background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a;}
+.cal-event-mini.cal-event--muted   {background:#f9fafb;border-color:#e5e7eb;color:#475569;}
+
+/* MENU 3 CHẤM */
+.apm-backdrop{
+  position:fixed;inset:0;background:transparent;z-index:40;
+  display:none;
+}
+.apm-backdrop.is-open{display:block;}
+
+.apm-menu{
+  position:fixed;z-index:41;width:260px;
+  background:#fff;border-radius:12px;
+  box-shadow:0 10px 15px -3px rgba(15,23,42,0.25),
+  0 4px 6px -4px rgba(15,23,42,0.15);
+  border:1px solid #e5e7eb;overflow:hidden;display:none;
+}
+.apm-menu.is-open{display:block;}
+
+.apm-menu-header{
+  padding:8px 12px 6px;border-bottom:1px solid #f1f5f9;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.apm-menu-title{font-size:13px;font-weight:600;}
+.apm-menu-sub{font-size:11px;color:#6b7280;}
+
+.apm-item{
+  width:100%;padding:6px 12px;background:#fff;border:0;
+  display:flex;align-items:center;cursor:pointer;font-size:12px;
+}
+.apm-item:hover{background:#f1f5f9;}
+
+.apm-item.is-active .apm-item-label{font-weight:600;color:#2563eb;}
+.apm-item--danger .apm-item-label{color:#dc2626;font-weight:600;}
+
+.apm-dot-btn{
+  border:none;background:transparent;padding:0 2px;
+  cursor:pointer;border-radius:999px;line-height:1;
+  color:#6b7280;font-size:12px;
+}
+.apm-dot-btn:hover{background:rgba(148,163,184,0.15);color:#111827;}
+.apm-dot-btn--mini{font-size:10px;}
+
+/* TOOLTIP */
+.cal-tooltip{
+  position:absolute;z-index:50;
+  min-width:180px;max-width:260px;
+  padding:6px 8px;background:#fefce8;
+  border-radius:8px;border:1px solid #facc15;
+  box-shadow:0 10px 15px -3px rgba(15,23,42,.25);
+  font-size:11px;color:#111827;
+  display:none;
+}
+.cal-tooltip-time{font-weight:600;margin-bottom:2px;}
+.cal-tooltip-main{font-weight:500;margin-bottom:2px;}
+.cal-tooltip-line{color:#4b5563;}
+
+/* POPUP (cancel + reschedule) */
+.lh-modal-backdrop{
+  position:fixed;inset:0;background:rgba(15,23,42,.45);
+  z-index:998;opacity:0;pointer-events:none;
+  transition:opacity .15s ease-out;
+}
+.lh-modal-backdrop.is-open{opacity:1;pointer-events:auto;}
+
+.lh-modal{
+  position:fixed;top:50%;left:50%;
+  transform:translate(-50%,-50%) scale(.96);
+  width:min(720px,calc(100% - 40px));background:#fff;
+  border-radius:
+          16px;
+  box-shadow:0 24px 60px rgba(15,23,42,.35);
+  z-index:999;opacity:0;pointer-events:none;
+  transition:opacity .15s ease-out,transform .15s ease-out;
+}
+.lh-modal.is-open{
+  opacity:1;pointer-events:auto;
+  transform:translate(-50%,-50%) scale(1);
+}
+
+.lh-modal__header{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:16px 20px 10px;border-bottom:1px solid #e5e7eb;
+}
+.lh-modal__title{font-size:16px;font-weight:700;}
+.lh-modal__subtitle{font-size:13px;font-weight:500;color:#4b5563;margin-top:4px;}
+.lh-modal__close{
+  border:none;background:transparent;font-size:20px;
+  cursor:pointer;color:#64748b;
+}
+
+.lh-modal__body{padding:14px 20px 6px;}
+.lh-modal__section-label{font-size:13px;font-weight:600;margin-bottom:6px;}
+
+.lh-reason-grid {display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
+.lh-reason-btn{
+  border-radius:999px;border:1px solid #e5e7eb;
+  background:#f9fafb;padding:6px 14px;font-size:13px;
+  cursor:pointer;color:#374151;
+}
+.lh-reason-btn.is-selected{
+  border-color:#2563eb;background:#eff6ff;color:#1d4ed8;
+}
+
+.lh-textarea{
+  width:100%;min-height:80px;margin-top:8px;
+  padding:8px 10px;border-radius:8px;border:1px solid #e5e7eb;
+  font:inherit;resize:vertical;
+}
+
+.lh-modal__footer{
+  display:flex;justify-content:flex-end;gap:10px;
+  padding:12px 20px 16px;border-top:1px solid #e5e7eb;
+}
+
+.lh-btn{
+  border-radius:999px;border:1px solid transparent;
+  padding:7px 18px;font-size:13px;font-weight:500;cursor:pointer;
+}
+.lh-btn--ghost{background:#f9fafb;border-color:#e5e7eb;color:#374151;}
+.lh-btn--primary{background:#2563eb;border-color:#2563eb;color:#fff;}
+.lh-btn--danger{background:#dc2626;border-color:#dc2626;color:#fff;}
+.lh-btn--primary[disabled],.lh-btn--danger[disabled]{
+  opacity:.5;cursor:not-allowed;
+}
+
+/* RESPONSIVE */
+@media(max-width:1024px){
+  .lk-table td:nth-child(6), .lk-table th:nth-child(6){display:none;}
+}
+
+@media(max-width:640px){
+  .lk-toolbar{flex-direction:column;align-items:stretch;}
+  .lk-actions{flex-wrap:wrap;}
+}
+/* dòng phụ hiển thị thời gian chờ / điều trị trong menu trạng thái */
+.apm-item-extra{
+  margin-left: 4px;
+  font-size: 11px;
+  color: #6b7280;
+}
+
+/* trạng thái bị khóa (ví dụ Hủy / Hẹn lại sau khi khách đã đến) */
+.apm-item.is-disabled{
+  opacity: .4;
+  pointer-events: none;
+}
+/* ============================
+   SELECT TRẠNG THÁI (LIST VIEW)
+   ============================ */
+.status-select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+
+    padding: 4px 30px 4px 10px;
+    height: 30px;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 999px;
+    background-color: #fff;
+
+    font-size: 13px;
+    color: #374151;
+    cursor: pointer;
+
+    background-image:
+      linear-gradient(45deg, transparent 50%, #6b7280 50%),
+      linear-gradient(135deg, #6b7280 50%, transparent 50%),
+      linear-gradient(to right, #ddd 0%, #ddd 100%);
+    background-position:
+      calc(100% - 18px) calc(50% - 4px),
+      calc(100% - 13px) calc(50% - 4px),
+      calc(100% - 32px) 50%;
+    background-size:
+      5px 5px,
+      5px 5px,
+      1px 12px;
+    background-repeat: no-repeat;
+
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.status-select:hover {
+    border-color: #cbd5e1;
+}
+
+.status-select:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 2px rgba(59,130,246,0.25);
+}
+
+/* Màu theo trạng thái (giống badge) */
+.status-select--chua-den {
+    background-color: #fffbeb;   /* vàng nhạt */
+    border-color: #fde68a;
+    color: #78350f;
+}
+
+.status-select--da-den {
+    background-color: #eff6ff;   /* xanh dương nhạt */
+    border-color: #bfdbfe;
+    color: #1e3a8a;
+}
+
+.status-select--huy {
+    background-color: #fef2f2;   /* đỏ nhạt */
+    border-color: #fecaca;
+    color: #7f1d1d;
+}
+
+.status-select--hen-lai {
+    background-color: #ede9fe;   /* tím nhạt */
+    border-color: #c4b5fd;
+    color: #4c1d95;
+}
+/* Option bị disable trong combobox trạng thái */
+.status-select option:disabled {
+  color: #9ca3af;            /* chữ xám */
+  background: #f3f4f6 !important;
+}
+

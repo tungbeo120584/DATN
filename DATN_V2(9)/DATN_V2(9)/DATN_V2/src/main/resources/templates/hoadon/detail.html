@@ -1,0 +1,219 @@
+<!-- src/main/resources/templates/hoadon/detail.html -->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<body>
+<div th:fragment="modal">
+    <div>
+        <!-- Header info -->
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px">
+            <div>
+                <small>Ngày lập</small>
+                <div th:text="${d.ngayLap != null ? #temporals.format(d.ngayLap,'dd/MM/yyyy') : '-'}">-</div>
+            </div>
+            <div>
+                <small>Người tạo</small>
+                <div th:text="${d.nguoiTao != null ? d.nguoiTao : '-'}">-</div>
+            </div>
+            <div>
+                <small>Hình thức</small>
+                <div th:text="${d.hinhThucThanhToan != null ? d.hinhThucThanhToan : '-'}">-</div>
+            </div>
+            <div>
+                <small>Tổng tiền cần thanh toán</small>
+                <div th:text="${d.soTien != null ? #numbers.formatDecimal(d.soTien,0,'COMMA',0,'POINT') : '0'}">0</div>
+            </div>
+            <div>
+                <small>Trạng thái</small>
+                <div>
+                    <span style="padding:2px 8px;border:1px solid #e5e7eb;border-radius:999px"
+                          th:text="${d.trangThai != null ? d.trangThai : '-'}">-</span>
+                </div>
+            </div>
+            <div>
+                <small>Mã hóa đơn</small>
+                <div th:text="${d.maHoaDon != null ? d.maHoaDon : '-'}">-</div>
+            </div>
+        </div>
+
+        <!-- ================== DANH SÁCH THỦ THUẬT ================== -->
+        <h4 style="margin:12px 0">Danh sách thủ thuật</h4>
+        <table class="grid" style="width:100%;border-collapse:collapse">
+            <thead>
+            <tr>
+                <th style="text-align:left;padding:8px">Ngày điều trị</th>
+                <th style="text-align:left;padding:8px">Tên thủ thuật</th>
+                <th style="text-align:right;padding:8px">SL</th>
+                <th style="text-align:right;padding:8px">Đơn giá</th>
+                <th style="text-align:right;padding:8px">Giảm</th>
+                <th style="text-align:right;padding:8px">Chi phí</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="it : ${d.items}">
+                <td style="padding:8px"
+                    th:text="${it.ngayDieuTri != null ? #temporals.format(it.ngayDieuTri,'dd/MM/yyyy') : '-'}">-</td>
+                <td style="padding:8px"
+                    th:text="${it.dichVu != null ? it.dichVu.tenDichVu : (it.noiDung != null ? it.noiDung : '-')}">-</td>
+                <td style="padding:8px;text-align:right"
+                    th:text="${it.soLuong != null ? it.soLuong : 0}">1</td>
+                <td style="padding:8px;text-align:right"
+                    th:text="${it.donGia != null ? #numbers.formatDecimal(it.donGia,0,'COMMA',0,'POINT') : '0'}">0</td>
+                <td style="padding:8px;text-align:right"
+                    th:text="${it.giamGia != null ? #numbers.formatDecimal(it.giamGia,0,'COMMA',0,'POINT') : '0'}">0</td>
+                <td style="padding:8px;text-align:right"
+                    th:text="${it.thanhTien != null ? #numbers.formatDecimal(it.thanhTien,0,'COMMA',0,'POINT') : '0'}">0</td>
+            </tr>
+
+            <tr th:if="${#lists.isEmpty(d.items)}">
+                <td colspan="6" style="color:#64748b;padding:10px">Chưa có dòng.</td>
+            </tr>
+
+            <!-- tổng CHỈ cho dịch vụ -->
+            <tr th:if="${!#lists.isEmpty(d.items)}">
+                <td colspan="5" style="padding:10px;text-align:right;font-weight:700">Tổng dịch vụ</td>
+                <td style="padding:10px;text-align:right;font-weight:700"
+                    th:text="${d.tongDichVu != null ? #numbers.formatDecimal(d.tongDichVu,0,'COMMA',0,'POINT') : '0'}">
+                    0
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <!-- ================== DANH SÁCH THUỐC ================== -->
+        <h4 style="margin:16px 0 8px">Danh sách đơn thuốc</h4>
+        <table class="grid" style="width:100%;border-collapse:collapse">
+            <thead>
+            <tr>
+                <th style="text-align:left;padding:8px">#</th>
+                <th style="text-align:left;padding:8px">Đơn thuốc</th>
+                <th style="text-align:left;padding:8px">Thuốc</th>
+                <th style="text-align:right;padding:8px">SL</th>
+                <th style="text-align:right;padding:8px">Đơn giá</th>
+                <th style="text-align:right;padding:8px">Thành tiền</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${d.thuocItems == null or #lists.isEmpty(d.thuocItems)}">
+                <td colspan="6" style="text-align:center; color:#6b7280;">
+                    Chưa có đơn thuốc gắn với hóa đơn.
+                </td>
+            </tr>
+
+            <tr th:each="t, st : ${d.thuocItems}">
+                <!-- STT -->
+                <td th:text="${st.index + 1}">1</td>
+
+                <!-- Đơn thuốc: dùng /don-thuoc/view/{id} để tránh lỗi -->
+                <td>
+                    <a th:if="${t.donThuocId != null}"
+                       th:href="@{/don-thuoc/view/{id}(id=${t.donThuocId})}"
+                       th:text="${t.tenDonThuoc != null ? t.tenDonThuoc : 'Đơn thuốc #' + t.donThuocId}">
+                        Đơn thuốc
+                    </a>
+                    <span th:if="${t.donThuocId == null}"
+                          th:text="${t.tenDonThuoc != null ? t.tenDonThuoc : 'Đơn thuốc'}">
+                        Đơn thuốc
+                    </span>
+                </td>
+
+                <!-- Tên thuốc -->
+                <td th:text="${t.tenThuoc != null ? t.tenThuoc : '(Thuốc đã xóa)'}">
+                    Tên thuốc
+                </td>
+
+                <!-- Số lượng -->
+                <td style="text-align:right"
+                    th:text="${t.soLuong != null ? t.soLuong : 0}">0</td>
+
+                <!-- Đơn giá -->
+                <td style="text-align:right"
+                    th:text="${#numbers.formatDecimal(
+                        t.donGia != null ? t.donGia : 0,
+                        0,'COMMA',0,'POINT')}">
+                    0
+                </td>
+
+                <!-- Thành tiền -->
+                <td style="text-align:right"
+                    th:text="${#numbers.formatDecimal(
+                        t.thanhTien != null ? t.thanhTien : 0,
+                        0,'COMMA',0,'POINT')}">
+                    0
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <!-- Nút gắn các đơn thuốc chưa có hóa đơn vào hóa đơn này -->
+        <div th:if="${d.trangThai == 'Đang xử lý'}"
+             style="margin-top:8px;text-align:right">
+            <form th:action="@{|/hoa-don/${d.id}/attach-don-thuoc|}"
+                  method="post"
+                  style="display:inline-block">
+                <input type="hidden" th:if="${_csrf != null}"
+                       th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <input type="hidden" name="redirect"
+                       th:value="@{|/khach-hang/${d.khachHangId}/thanh-toan-tab|}"/>
+
+                <button type="submit"
+                        style="padding:4px 10px;border-radius:6px;
+                               border:1px solid #e5e7eb;background:#f8fafc;
+                               cursor:pointer;font-size:13px">
+                    Gắn đơn thuốc chưa thanh toán
+                </button>
+            </form>
+        </div>
+
+        <!-- ========== FORM THANH TOÁN & IN HÓA ĐƠN (NẾU ĐANG XỬ LÝ) ========== -->
+        <div th:if="${d.trangThai == 'Đang xử lý'}"
+             style="margin-top:16px;border-top:1px solid #e5e7eb;padding-top:12px">
+
+            <!-- submit sang /hoa-don/{id}/pay-and-print TRONG CHÍNH TAB -->
+            <form th:action="@{|/hoa-don/${d.id}/pay-and-print|}"
+                  method="post"
+                  style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+
+                <input type="hidden" th:if="${_csrf != null}"
+                       th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+                <label>
+                    Hình thức:
+                    <select name="hinhThucThanhToan"
+                            style="padding:4px 8px;border-radius:6px;border:1px solid #e5e7eb">
+                        <option th:each="opt : ${hinhThucOptions}"
+                                th:value="${opt}"
+                                th:selected="${opt == d.hinhThucThanhToan}"
+                                th:text="${opt}">
+                        </option>
+                    </select>
+                </label>
+
+                <label style="flex:1 1 200px">
+                    Ghi chú:
+                    <input type="text" name="ghiChu"
+                           th:value="${d.ghiChu}"
+                           style="width:100%;padding:4px 8px;border-radius:6px;border:1px solid #e5e7eb"/>
+                </label>
+
+                <button type="submit"
+                        style="padding:6px 16px;border-radius:8px;border:none;
+                               background:#16a34a;color:#fff;cursor:pointer">
+                    Thanh toán &amp; In hóa đơn
+                </button>
+            </form>
+        </div>
+
+        <!-- NÚT IN HÓA ĐƠN: luôn hiển thị (in lại) -->
+        <div style="margin-top:12px;text-align:right">
+            <a th:href="@{|/hoa-don/${d.id}/print|}"
+               target="_blank"
+               style="padding:6px 16px;border-radius:8px;border:1px solid #e5e7eb;
+                      background:#f8fafc;cursor:pointer;font-size:13px;
+                      text-decoration:none;display:inline-block">
+                In hóa đơn
+            </a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

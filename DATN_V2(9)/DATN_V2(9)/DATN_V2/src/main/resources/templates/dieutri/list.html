@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Danh sách điều trị</title>
+    <link rel="stylesheet" th:href="@{/css/lankham.css}"/>
+    <style>
+        body{background:#f8fafc}
+        .wrap{padding:16px}
+        .panel{background:#fff;border:1px solid #e5e7eb;border-radius:12px;margin-bottom:16px}
+        .panel-hd{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid #e5e7eb}
+        .panel-bd{padding:12px 14px}
+        .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:10px;border:1px solid #e5e7eb;background:#fff;text-decoration:none;cursor:pointer}
+        .btn--primary{background:#2563eb;border-color:#2563eb;color:#fff}
+        .table{width:100%;border-collapse:separate;border-spacing:0}
+        .table thead th{background:#f3f4f6;padding:10px 12px;text-align:left}
+        .table tbody td{padding:10px 12px;border-top:1px solid #e5e7eb}
+    </style>
+</head>
+<body>
+<main class="wrap">
+    <h2 style="margin:6px 0 14px">Điều trị khách hàng</h2>
+
+    <!-- Thông tin KH đơn giản (nếu controller có truyền vào) -->
+    <section class="panel" th:if="${khachHang != null}">
+        <div class="panel-hd">
+            <strong th:text="${khachHang.hoTen}">Tên khách hàng</strong>
+        </div>
+        <div class="panel-bd" style="font-size:14px;color:#475569">
+            Mã KH: <span th:text="${khachHang.maKhachHang}">KH001</span> •
+            SĐT: <span th:text="${khachHang.soDienThoai}">0</span>
+        </div>
+    </section>
+
+    <!-- Form thêm/sửa mục điều trị: nhúng fragment từ form.html -->
+    <section class="panel">
+        <div class="panel-hd">
+            <strong>Thêm / sửa mục điều trị</strong>
+        </div>
+        <div class="panel-bd"
+             th:replace="~{dieutri/form :: form}">
+            <!-- nếu Thymeleaf không chạy, nội dung này sẽ không dùng -->
+            Đang tải form...
+        </div>
+    </section>
+
+    <!-- Danh sách các mục điều trị (tùy bạn đổ dữ liệu) -->
+    <section class="panel">
+        <div class="panel-hd">
+            <strong>Danh sách điều trị</strong>
+        </div>
+        <div class="panel-bd">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Ngày điều trị</th>
+                    <th>Dịch vụ</th>
+                    <th>Bác sĩ</th>
+                    <th>Số lượng</th>
+                    <th>Đơn giá</th>
+                    <th>Giảm giá</th>
+                    <th>Thành tiền</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="dt, idx : ${dieuTriList}">
+                    <td th:text="${idx.index + 1}">1</td>
+                    <td th:text="${#temporals.format(dt.ngayDieuTri,'dd/MM/yyyy')}">01/01/2025</td>
+                    <td th:text="${dt.dichVu != null ? dt.dichVu.tenDichVu : ''}">Dịch vụ</td>
+                    <td th:text="${dt.bacSi != null ? dt.bacSi.hoTen : ''}">Bác sĩ</td>
+                    <td th:text="${dt.soLuong}">1</td>
+                    <td th:text="${#numbers.formatDecimal((dt.donGia?:0),0,'COMMA',0,'POINT')}">0</td>
+                    <td th:text="${#numbers.formatDecimal((dt.giamGia?:0),0,'COMMA',0,'POINT')}">0</td>
+                    <td th:text="${#numbers.formatDecimal((dt.thanhTien?:0),0,'COMMA',0,'POINT')}">0</td>
+                    <td th:text="${dt.trangThai}">Trạng thái</td>
+                    <td>
+                        <!-- Các nút sửa / xóa tùy bạn đã có -->
+                        <a th:href="@{|/dieu-tri/sua/${dt.id}|}" class="btn btn--primary">Sửa</a>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(dieuTriList)}">
+                    <td colspan="10" style="text-align:center;color:#9ca3af">
+                        Chưa có mục điều trị nào.
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

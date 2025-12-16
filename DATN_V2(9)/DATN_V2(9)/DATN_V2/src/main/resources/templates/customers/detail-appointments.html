@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+  <meta charset="UTF-8"/>
+  <title th:text="'Khách hàng: ' + ${kh.hoTen}">Chi tiết khách hàng</title>
+  <link rel="stylesheet" th:href="@{/css/customer-detail.css}"/>
+</head>
+<body>
+<div class="page page--customer-detail">
+
+  <!-- HEADER + NAV CHUNG -->
+  <div th:replace="app/customer-detail-nav :: customer-detail-nav(${kh}, ${tab})"></div>
+
+  <!-- NỘI DUNG LỊCH HẸN -->
+  <main>
+    <section>
+      <div class="card">
+        <h3>Tất cả lịch hẹn</h3>
+
+        <!-- Form lọc theo ngày -->
+        <form th:action="@{|/khach-hang/${kh.id}|}" method="get"
+              style="margin:8px 0 12px; display:flex; gap:8px; align-items:center; flex-wrap:wrap">
+          <input type="hidden" name="tab" value="appointments"/>
+          <input type="hidden" name="apptPage" value="0"/>
+
+          <label>
+            Từ ngày:
+            <input type="date" name="from"
+                   th:value="${fromDate != null ? #temporals.format(fromDate,'yyyy-MM-dd') : ''}">
+          </label>
+
+          <label>
+            Đến ngày:
+            <input type="date" name="to"
+                   th:value="${toDate != null ? #temporals.format(toDate,'yyyy-MM-dd') : ''}">
+          </label>
+
+          <button type="submit" class="btn btn--primary">Lọc</button>
+          <a th:href="@{|/khach-hang/${kh.id}?tab=appointments|}" class="btn btn--ghost">
+            Xóa lọc
+          </a>
+        </form>
+
+        <table class="table">
+          <thead>
+          <tr>
+            <th>Thời gian</th>
+            <th>Nội dung</th>
+            <th>Bác sĩ</th>
+            <th>Trạng thái</th>
+          </tr>
+          </thead>
+
+          <tbody th:if="${appointmentsPage != null and appointmentsPage.totalElements > 0}">
+          <tr th:each="lh : ${appointmentsPage.content}">
+            <td th:text="${#temporals.format(lh.thoiGianBatDau,'dd/MM/yyyy HH:mm')}">--</td>
+            <td th:text="${lh.noiDung}">--</td>
+            <td th:text="${lh.bacSi != null ? lh.bacSi.hoTen : 'Chưa chỉ định'}">--</td>
+            <td th:text="${lh.trangThai}">--</td>
+          </tr>
+          </tbody>
+
+          <tbody th:if="${appointmentsPage == null or appointmentsPage.totalElements == 0}">
+          <tr>
+            <td colspan="4">Không có lịch hẹn phù hợp.</td>
+          </tr>
+          </tbody>
+        </table>
+
+        <!-- Phân trang -->
+        <div th:if="${appointmentsPage != null and appointmentsPage.totalPages > 1}"
+             style="margin-top:10px; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <span th:text="|Trang ${appointmentsPage.number + 1} / ${appointmentsPage.totalPages}|">1/1</span>
+            <span th:text="| - ${appointmentsPage.totalElements} lịch hẹn|"> - 0 lịch hẹn</span>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <a class="btn btn--ghost"
+               th:if="${appointmentsPage.hasPrevious()}"
+               th:href="@{|/khach-hang/${kh.id}?tab=appointments&apptPage=${appointmentsPage.number - 1}
+                           &from=${fromDate != null ? #temporals.format(fromDate,'yyyy-MM-dd') : ''}
+                           &to=${toDate != null ? #temporals.format(toDate,'yyyy-MM-dd') : ''}|}">‹</a>
+
+            <span class="page-now" th:text="${appointmentsPage.number + 1}">1</span>
+
+            <a class="btn btn--ghost"
+               th:if="${appointmentsPage.hasNext()}"
+               th:href="@{|/khach-hang/${kh.id}?tab=appointments&apptPage=${appointmentsPage.number + 1}
+                           &from=${fromDate != null ? #temporals.format(fromDate,'yyyy-MM-dd') : ''}
+                           &to=${toDate != null ? #temporals.format(toDate,'yyyy-MM-dd') : ''}|}">›</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

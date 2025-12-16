@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title th:text="${formTitle}">Thuốc</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}"/>
+  <style>
+    .page-wrap { padding:16px; max-width:720px; margin:0 auto; }
+    .card {
+      background:#fff; border-radius:12px; padding:16px;
+      box-shadow:0 1px 3px rgba(0,0,0,.06);
+    }
+    .card-header {
+      display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;
+    }
+    .card-header h1 { font-size:20px; margin:0; }
+    .form-grid { display:grid; grid-template-columns:repeat(2, 1fr); gap:12px 16px; }
+    .form-group { display:flex; flex-direction:column; gap:4px; }
+    label { font-size:13px; font-weight:600; }
+    input, select, textarea {
+      border-radius:8px; border:1px solid #e5e7eb; padding:7px 10px; font-size:13px;
+    }
+    textarea { min-height:70px; resize:vertical; }
+    .invalid { border-color:#dc2626; }
+    .error-msg { color:#dc2626; font-size:12px; }
+    .card-footer {
+      margin-top:16px; display:flex; justify-content:flex-end; gap:8px;
+    }
+    .btn {
+      border-radius:8px; border:1px solid #e5e7eb; padding:7px 14px;
+      font-size:13px; cursor:pointer; background:#fff;
+    }
+    .btn-primary { background:#2563eb; color:#fff; border-color:#2563eb; }
+  </style>
+</head>
+<body>
+<div class="page-wrap">
+  <div class="card">
+    <div class="card-header">
+      <h1 th:text="${formTitle}">Thuốc</h1>
+      <a th:href="@{/thuoc}" class="btn">Quay lại</a>
+    </div>
+
+    <form th:action="${actionUrl}" th:object="${thuocReq}" method="post">
+      <div class="form-grid">
+        <!-- Mã thuốc -->
+        <div class="form-group">
+          <label for="maThuoc">Mã thuốc <span style="color:#dc2626">*</span></label>
+          <input id="maThuoc" type="text" th:field="*{maThuoc}"
+                 th:classappend="${#fields.hasErrors('maThuoc')} ? 'invalid'">
+          <div class="error-msg" th:if="${#fields.hasErrors('maThuoc')}"
+               th:errors="*{maThuoc}"></div>
+        </div>
+
+        <!-- Tên thuốc -->
+        <div class="form-group">
+          <label for="tenThuoc">Tên thuốc <span style="color:#dc2626">*</span></label>
+          <input id="tenThuoc" type="text" th:field="*{tenThuoc}"
+                 th:classappend="${#fields.hasErrors('tenThuoc')} ? 'invalid'">
+          <div class="error-msg" th:if="${#fields.hasErrors('tenThuoc')}"
+               th:errors="*{tenThuoc}"></div>
+        </div>
+
+        <!-- Loại thuốc -->
+        <div class="form-group">
+          <label for="idLoaiThuoc">Loại thuốc <span style="color:#dc2626">*</span></label>
+          <select id="idLoaiThuoc"
+                  th:field="*{idLoaiThuoc}"
+                  th:classappend="${#fields.hasErrors('idLoaiThuoc')} ? 'invalid'">
+            <option value="">-- Chọn loại thuốc --</option>
+            <option th:each="loaiThuoc : ${loaiThuocList}"
+                    th:value="${loaiThuoc.id}"
+                    th:text="${loaiThuoc.tenLoaiThuoc}">
+            </option>
+          </select>
+          <div class="error-msg"
+               th:if="${#fields.hasErrors('idLoaiThuoc')}"
+               th:errors="*{idLoaiThuoc}">
+          </div>
+        </div>
+
+
+        <!-- Số lượng tồn -->
+        <div class="form-group">
+          <label for="soLuongTon">Số lượng tồn</label>
+          <input id="soLuongTon" type="number" min="0" th:field="*{soLuongTon}"
+                 th:classappend="${#fields.hasErrors('soLuongTon')} ? 'invalid'">
+          <div class="error-msg" th:if="${#fields.hasErrors('soLuongTon')}"
+               th:errors="*{soLuongTon}"></div>
+        </div>
+
+        <!-- Đơn vị tính -->
+        <div class="form-group">
+          <label for="donViTinh">Đơn vị tính</label>
+          <input id="donViTinh" type="text" th:field="*{donViTinh}"
+                 placeholder="Vỉ, hộp, chai..."
+                 th:classappend="${#fields.hasErrors('donViTinh')} ? 'invalid'">
+          <div class="error-msg" th:if="${#fields.hasErrors('donViTinh')}"
+               th:errors="*{donViTinh}"></div>
+        </div>
+
+        <!-- Giá bán -->
+        <div class="form-group">
+          <label for="giaBan">Giá bán</label>
+          <input id="giaBan" type="number" step="100" min="0" th:field="*{giaBan}"
+                 th:classappend="${#fields.hasErrors('giaBan')} ? 'invalid'">
+          <div class="error-msg" th:if="${#fields.hasErrors('giaBan')}"
+               th:errors="*{giaBan}"></div>
+        </div>
+      </div>
+
+      <!-- Ghi chú -->
+      <div class="form-group" style="margin-top:12px;">
+        <label for="ghiChu">Ghi chú</label>
+        <textarea id="ghiChu" th:field="*{ghiChu}"></textarea>
+      </div>
+
+      <div class="card-footer">
+        <button type="submit" class="btn btn-primary">Lưu</button>
+        <a th:href="@{/thuoc}" class="btn">Hủy</a>
+      </div>
+    </form>
+  </div>
+</div>
+</body>
+</html>

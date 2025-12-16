@@ -1,0 +1,251 @@
+<!-- src/main/resources/templates/lichhen/popup-lichhen.html -->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<body>
+<div th:fragment="cancelAndRescheduleModals">
+
+    <!-- Modal HỦY lịch -->
+    <div class="lh-modal-backdrop" id="lh-cancel-backdrop"></div>
+    <div class="lh-modal" id="lh-cancel-modal">
+        <div class="lh-modal__header">
+            <div>
+                <div class="lh-modal__title lh-text-danger">Thông báo xác nhận</div>
+                <div class="lh-modal__subtitle" id="lh-cancel-subtitle">
+                    Bạn có chắc chắn muốn hủy lịch hẹn này?
+                </div>
+            </div>
+            <button type="button" class="lh-modal__close" onclick="lhCloseModals()">&times;</button>
+        </div>
+
+        <div class="lh-modal__body">
+            <div class="lh-modal__section-label">Lý do hủy lịch:</div>
+            <div class="lh-reason-grid">
+                <button type="button" class="lh-reason-btn" data-reason="Khách hàng bận">
+                    Khách hàng bận
+                </button>
+                <button type="button" class="lh-reason-btn" data-reason="Không liên hệ được">
+                    Không liên hệ được
+                </button>
+                <button type="button" class="lh-reason-btn" data-reason="Khách thay đổi lịch">
+                    Khách thay đổi lịch
+                </button>
+                <button type="button" class="lh-reason-btn" data-reason="Lý do khác">
+                    Lý do khác
+                </button>
+            </div>
+            <textarea id="lh-cancel-note" class="lh-textarea"
+                      placeholder="Ghi chú thêm (không bắt buộc)"></textarea>
+        </div>
+
+        <div class="lh-modal__footer">
+            <button type="button" class="lh-btn lh-btn--ghost" onclick="lhCloseModals()">Hủy bỏ</button>
+            <button type="button" class="lh-btn lh-btn--danger" id="lh-cancel-confirm-btn" disabled>
+                Xác nhận
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal HẸN LẠI -->
+    <div class="lh-modal-backdrop" id="lh-reschedule-backdrop"></div>
+    <div class="lh-modal" id="lh-reschedule-modal">
+        <div class="lh-modal__header">
+            <div>
+                <div class="lh-modal__title lh-text-primary">Thông báo xác nhận</div>
+                <div class="lh-modal__subtitle" id="lh-reschedule-subtitle">
+                    Bạn có chắc chắn muốn hẹn lại lịch hẹn này?
+                </div>
+            </div>
+            <button type="button" class="lh-modal__close" onclick="lhCloseModals()">&times;</button>
+        </div>
+
+        <div class="lh-modal__body">
+            <div class="lh-modal__section-label">Lý do hẹn lại:</div>
+            <div class="lh-reason-grid">
+                <button type="button" class="lh-reason-btn" data-reason="Khách hàng bận">
+                    Khách hàng bận
+                </button>
+                <button type="button" class="lh-reason-btn" data-reason="Không liên hệ được">
+                    Không liên hệ được
+                </button>
+                <button type="button" class="lh-reason-btn" data-reason="Khách thay đổi lịch">
+                    Khách thay đổi lịch
+                </button>
+                <button type="button" class="lh-reason-btn" data-reason="Lý do khác">
+                    Lý do khác
+                </button>
+            </div>
+            <textarea id="lh-reschedule-note" class="lh-textarea"
+                      placeholder="Ghi chú thêm (không bắt buộc)"></textarea>
+        </div>
+
+        <div class="lh-modal__footer">
+            <button type="button" class="lh-btn lh-btn--ghost" onclick="lhCloseModals()">Hủy bỏ</button>
+            <button type="button" class="lh-btn lh-btn--primary" id="lh-reschedule-confirm-btn" disabled>
+                Xác nhận
+            </button>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            let lhCurrentEvent = null; // object ev từ lichhen.js
+
+            function pad2(n){ return n.toString().padStart(2,'0'); }
+            function fmtTime(d){
+                if(!(d instanceof Date)) d = new Date(d);
+                return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+            }
+            function fmtDateVN(d){
+                if(!(d instanceof Date)) d = new Date(d);
+                return d.toLocaleDateString('vi-VN',{
+                    weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'
+                });
+            }
+
+            // ===== HÀM PUBLIC: được lichhen.js gọi =====
+            window.lhOpenCancelModal = function(ev){
+                lhCurrentEvent = ev;
+
+                const name  = ev.ten || ev.name || 'Khách lẻ';
+                const start = ev.start;
+                const end   = ev.end;
+
+                const timeLabel = (start && end) ? (fmtTime(start)+' - '+fmtTime(end)) : '';
+                const dateLabel = start ? fmtDateVN(start) : '';
+
+                const sub = document.getElementById('lh-cancel-subtitle');
+                if(sub){
+                    sub.textContent = 'Bạn có chắc chắn muốn hủy lịch hẹn của khách hàng: '
+                        + name + ' vào ' + dateLabel
+                        + (timeLabel ? (' ('+timeLabel+')') : '') + ' không?';
+                }
+
+                resetReasons();
+                document.getElementById('lh-cancel-backdrop')?.classList.add('is-open');
+                document.getElementById('lh-cancel-modal')?.classList.add('is-open');
+            };
+
+            window.lhOpenRescheduleModal = function(ev){
+                lhCurrentEvent = ev;
+
+                const name  = ev.ten || ev.name || 'Khách lẻ';
+                const start = ev.start;
+                const end   = ev.end;
+
+                const timeLabel = (start && end) ? (fmtTime(start)+' - '+fmtTime(end)) : '';
+                const dateLabel = start ? fmtDateVN(start) : '';
+
+                const sub = document.getElementById('lh-reschedule-subtitle');
+                if(sub){
+                    sub.textContent = 'Bạn có chắc chắn muốn hẹn lại lịch của khách hàng: '
+                        + name + ' vào ' + dateLabel
+                        + (timeLabel ? (' ('+timeLabel+')') : '') + ' không?';
+                }
+
+                resetReasons();
+                document.getElementById('lh-reschedule-backdrop')?.classList.add('is-open');
+                document.getElementById('lh-reschedule-modal')?.classList.add('is-open');
+            };
+
+            window.lhCloseModals = function(){
+                lhCurrentEvent = null;
+                document.querySelectorAll('.lh-modal-backdrop').forEach(el => el.classList.remove('is-open'));
+                document.querySelectorAll('.lh-modal').forEach(el => el.classList.remove('is-open'));
+            };
+
+            function resetReasons(){
+                document.querySelectorAll('.lh-reason-btn').forEach(b => b.classList.remove('is-selected'));
+
+                const btnCancel = document.getElementById('lh-cancel-confirm-btn');
+                const btnRes    = document.getElementById('lh-reschedule-confirm-btn');
+                if(btnCancel) btnCancel.disabled = true;
+                if(btnRes)    btnRes.disabled    = true;
+
+                const noteCancel = document.getElementById('lh-cancel-note');
+                const noteRes    = document.getElementById('lh-reschedule-note');
+                if(noteCancel) noteCancel.value = '';
+                if(noteRes)    noteRes.value    = '';
+            }
+
+            // chọn lý do trong 2 popup
+            document.addEventListener('click', function(e){
+                const btn = e.target.closest('.lh-reason-btn');
+                if(!btn) return;
+
+                const modal = btn.closest('.lh-modal');
+                if(!modal) return;
+
+                modal.querySelectorAll('.lh-reason-btn').forEach(b => b.classList.remove('is-selected'));
+                btn.classList.add('is-selected');
+
+                if(modal.id === 'lh-cancel-modal'){
+                    const cBtn = document.getElementById('lh-cancel-confirm-btn');
+                    if(cBtn) cBtn.disabled = false;
+                }else if(modal.id === 'lh-reschedule-modal'){
+                    const rBtn = document.getElementById('lh-reschedule-confirm-btn');
+                    if(rBtn) rBtn.disabled = false;
+                }
+            });
+
+            // Hàm gửi ajax chung
+            function postStatus(status, finalReason){
+                if(!lhCurrentEvent || !lhCurrentEvent.id) return;
+
+                fetch('/lich-hen/' + lhCurrentEvent.id + '/status-ajax', {
+                    method:'POST',
+                    headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},
+                    body: new URLSearchParams({
+                        status: status,
+                        lyDo:   finalReason || ''
+                    })
+                }).then(r => r.json())
+                  .then(res => {
+                      if(res && res.success){
+                          lhCloseModals();
+                          window.location.reload();
+                      }else{
+                          lhCloseModals();
+                          alert(res && res.message ? res.message : 'Không thể cập nhật trạng thái');
+                      }
+                  }).catch(() => {
+                      lhCloseModals();
+                      alert('Lỗi mạng – không thể cập nhật trạng thái lịch hẹn');
+                  });
+            }
+
+            // Xác nhận HỦY
+            const cancelConfirmBtn = document.getElementById('lh-cancel-confirm-btn');
+            if(cancelConfirmBtn){
+                cancelConfirmBtn.addEventListener('click', function(){
+                    if(!lhCurrentEvent) return;
+
+                    let reason = '';
+                    const sel = document.querySelector('#lh-cancel-modal .lh-reason-btn.is-selected');
+                    if(sel) reason = sel.getAttribute('data-reason') || '';
+                    const note = document.getElementById('lh-cancel-note')?.value || '';
+                    const finalReason = reason + (note ? (' - ' + note) : '');
+
+                    postStatus('Đã hủy', finalReason);
+                });
+            }
+
+            // Xác nhận HẸN LẠI
+            const resConfirmBtn = document.getElementById('lh-reschedule-confirm-btn');
+            if(resConfirmBtn){
+                resConfirmBtn.addEventListener('click', function(){
+                    if(!lhCurrentEvent) return;
+
+                    let reason = '';
+                    const sel = document.querySelector('#lh-reschedule-modal .lh-reason-btn.is-selected');
+                    if(sel) reason = sel.getAttribute('data-reason') || '';
+                    const note = document.getElementById('lh-reschedule-note')?.value || '';
+                    const finalReason = reason + (note ? (' - ' + note) : '');
+
+                    postStatus('Hẹn lại', finalReason);
+                });
+            }
+        })();
+    </script>
+</div>
+</body>
+</html>

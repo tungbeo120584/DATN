@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="|Lịch hẹn #${lichHen.id}|">Chi tiết lịch hẹn</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/lichhen.css}">
+    <style>
+        .lh-detail-wrap{
+            max-width: 900px;
+            margin: 24px auto;
+            background:#fff;
+            border-radius:12px;
+            border:1px solid #e5e7eb;
+            padding:20px 24px;
+        }
+        .lh-detail-header{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            margin-bottom:16px;
+        }
+        .lh-detail-grid{
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:16px 24px;
+        }
+        .lh-field label{
+            display:block;
+            font-size:13px;
+            color:#6b7280;
+            margin-bottom:4px;
+        }
+        .lh-field input,
+        .lh-field select,
+        .lh-field textarea{
+            width:100%;
+            border:1px solid #d1d5db;
+            border-radius:8px;
+            padding:6px 10px;
+            font-size:14px;
+        }
+        .lh-field textarea{min-height:80px;resize:vertical;}
+        .lh-actions{
+            margin-top:20px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:12px;
+        }
+        .btn{
+            border-radius:999px;
+            border:1px solid transparent;
+            padding:6px 14px;
+            font-size:14px;
+            cursor:pointer;
+        }
+        .btn--primary{
+            background:#2563eb;
+            color:#fff;
+        }
+        .btn--ghost{
+            background:#fff;
+            border-color:#d1d5db;
+        }
+        .btn--danger{
+            background:#fee2e2;
+            border-color:#fecaca;
+            color:#b91c1c;
+        }
+        .lh-subinfo{
+            font-size:13px;
+            color:#6b7280;
+        }
+    </style>
+</head>
+<body>
+<main class="lk-wrap">
+    <section class="lh-detail-wrap">
+
+        <div class="lh-detail-header">
+            <div>
+                <h2 style="margin:0;font-size:18px;font-weight:600">
+                    Lịch hẹn #<span th:text="${lichHen.id}">1</span>
+                </h2>
+                <div class="lh-subinfo">
+                    Khách hàng:
+                    <a th:href="@{|/khach-hang/${lichHen.khachHang.id}|}"
+                       th:text="${lichHen.khachHang.hoTen}"
+                       class="link"></a>
+                    &nbsp;·&nbsp;
+                    <span th:text="${lichHen.khachHang.soDienThoai}"></span>
+                </div>
+            </div>
+            <!-- quay lại list -->
+            <a class="btn btn--ghost" th:href="@{/lich-hen(mode='list')}">← Quay lại</a>
+        </div>
+
+        <!-- FORM VỪA XEM VỪA SỬA -->
+        <form th:action="@{|/lich-hen/${lichHen.id}|}" method="post">
+            <div class="lh-detail-grid">
+
+                <!-- Dịch vụ -->
+                <div class="lh-field">
+                    <label for="dichVuId">Dịch vụ</label>
+                    <select id="dichVuId" name="dichVuId">
+                        <option value="">-- Chưa chọn --</option>
+                        <option th:each="dv : ${dichVuList}"
+                                th:value="${dv.id}"
+                                th:text="${dv.tenDichVu}"
+                                th:selected="${lichHen.dichVu != null and dv.id == lichHen.dichVu.id}">
+                        </option>
+                    </select>
+                </div>
+
+                <!-- Bác sĩ -->
+                <div class="lh-field">
+                    <label for="bacSiId">Bác sĩ</label>
+                    <select id="bacSiId" name="bacSiId">
+                        <option value="">-- Chưa chỉ định --</option>
+                        <option th:each="bs : ${bacSiList}"
+                                th:value="${bs.id}"
+                                th:text="${bs.hoTen}"
+                                th:selected="${lichHen.bacSi != null and bs.id == lichHen.bacSi.id}">
+                        </option>
+                    </select>
+                </div>
+
+                <!-- Thời gian bắt đầu -->
+                <div class="lh-field">
+                    <label for="start">Thời gian bắt đầu</label>
+                    <input type="datetime-local" id="start" name="thoiGianBatDau"
+                           th:value="${#temporals.format(lichHen.thoiGianBatDau,'yyyy-MM-dd''T''HH:mm')}">
+                </div>
+
+                <!-- Thời gian kết thúc -->
+                <div class="lh-field">
+                    <label for="end">Thời gian kết thúc</label>
+                    <input type="datetime-local" id="end" name="thoiGianKetThuc"
+                           th:value="${#temporals.format(lichHen.thoiGianKetThuc,'yyyy-MM-dd''T''HH:mm')}">
+                </div>
+
+                <!-- Trạng thái (VIẾT TAY, KHÔNG DÙNG th:each) -->
+                <div class="lh-field">
+                    <label for="status">Trạng thái</label>
+                    <select id="status" name="trangThai">
+                        <option value="Chờ xác nhận"
+                                th:selected="${lichHen.trangThai == 'Chờ xác nhận'}">
+                            Chờ xác nhận
+                        </option>
+                        <option value="Chưa đến"
+                                th:selected="${lichHen.trangThai == 'Chưa đến'}">
+                            Chưa đến
+                        </option>
+                        <option value="Đã đến"
+                                th:selected="${lichHen.trangThai == 'Đã đến'}">
+                            Đã đến
+                        </option>
+                        <option value="Đang khám"
+                                th:selected="${lichHen.trangThai == 'Đang khám'}">
+                            Đang khám
+                        </option>
+                        <option value="Hoàn thành"
+                                th:selected="${lichHen.trangThai == 'Hoàn thành'}">
+                            Hoàn thành
+                        </option>
+                        <option value="Hẹn lại"
+                                th:selected="${lichHen.trangThai == 'Hẹn lại'}">
+                            Hẹn lại
+                        </option>
+                        <option value="Đã hủy"
+                                th:selected="${lichHen.trangThai == 'Đã hủy'}">
+                            Đã hủy
+                        </option>
+                        <option value="Vắng mặt"
+                                th:selected="${lichHen.trangThai == 'Vắng mặt'}">
+                            Vắng mặt
+                        </option>
+                    </select>
+                </div>
+
+                <!-- Ngày tạo -->
+                <div class="lh-field">
+                    <label>Ngày tạo</label>
+                    <input type="text" readonly
+                           th:value="${#temporals.format(lichHen.ngayTao,'dd/MM/yyyy HH:mm')}">
+                </div>
+
+                <!-- Nội dung -->
+                <div class="lh-field" style="grid-column:1/3">
+                    <label for="noiDung">Nội dung</label>
+                    <textarea id="noiDung" name="noiDung"
+                              th:text="${lichHen.noiDung}"></textarea>
+                </div>
+
+            </div>
+
+            <div class="lh-actions">
+                <button type="submit" class="btn btn--primary">💾 Lưu</button>
+
+                <a th:href="@{|/lich-hen/${lichHen.id}/delete|}"
+                   onclick="return confirm('Bạn chắc chắn muốn xóa lịch hẹn này?')"
+                   class="btn btn--danger">🗑 Xóa</a>
+            </div>
+        </form>
+
+    </section>
+</main>
+</body>
+</html>

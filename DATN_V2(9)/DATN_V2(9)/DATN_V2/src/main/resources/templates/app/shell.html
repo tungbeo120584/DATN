@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Phòng khám nha khoa – Hệ thống</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link th:href="@{/css/app.css}" rel="stylesheet">
+</head>
+<body>
+<div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="brand">Nha Khoa</div>
+        <nav class="menu">
+            <!-- Trang chủ: ai cũng thấy -->
+            <a href="#" class="menu-item active" data-route="/home">
+                <span>Trang chủ</span>
+            </a>
+
+            <!-- Khách hàng -->
+            <a href="#" class="menu-item" data-route="/khach-hang"
+               sec:authorize="hasAnyRole('ADMIN','DOCTOR','RECEPTIONIST')">
+                <span>Khách hàng</span>
+            </a>
+
+            <!-- Lịch hẹn -->
+            <a href="#" class="menu-item" data-route="/lich-hen"
+               sec:authorize="hasAnyRole('ADMIN','DOCTOR','RECEPTIONIST','ASSISTANT')">
+                <span>Lịch hẹn</span>
+            </a>
+
+            <!-- Dịch vụ -->
+            <a href="#" class="menu-item" data-route="/dich-vu"
+               sec:authorize="hasRole('ADMIN')">
+                <span>Thủ thuật</span>
+            </a>
+
+            <!-- Nhân sự -->
+            <a href="#" class="menu-item" data-route="/nhan-su"
+               sec:authorize="hasRole('ADMIN')">
+                <span>Nhân sự</span>
+            </a>
+
+            <!-- Thuốc -->
+            <a href="#" class="menu-item" data-route="/thuoc"
+               sec:authorize="hasRole('ADMIN')">
+                <span>Thuốc</span>
+            </a>
+            <!-- Vật tư -->
+            <a href="#" class="menu-item" data-route="/vattu"
+               sec:authorize="hasRole('ADMIN')">
+                <span>Vật tư</span>
+            </a>
+
+            <!-- Quản lý hóa đơn (màn /hoa-don mới làm) -->
+            <a href="#" class="menu-item" data-route="/hoa-don"
+               sec:authorize="hasAnyRole('ADMIN','RECEPTIONIST')">
+                <span>Quản lý hóa đơn</span>
+            </a>
+
+            <!-- Doanh thu -->
+            <a href="#" class="menu-item" data-route="/doanh-thu"
+               sec:authorize="hasRole('ADMIN')">
+                <span>Doanh thu</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Vùng nội dung -->
+    <main class="main">
+        <header class="topbar">
+            <div class="topbar-title" id="topbar-title">Trang chủ</div>
+            <div class="topbar-actions">
+                <span sec:authorize="isAuthenticated()" style="font-size:13px;margin-right:12px;">
+                    <span th:text="${#authentication.principal.hoTen}">Tên nhân sự</span>
+                    (<span th:text="${#authentication.principal.vaiTro}">Vai trò</span>)
+                </span>
+                <a sec:authorize="isAuthenticated()" th:href="@{/logout}"
+                   style="font-size:13px;text-decoration:none;color:#ef4444;">
+                    Đăng xuất
+                </a>
+            </div>
+        </header>
+
+        <section class="content">
+            <!-- Iframe luôn nằm ở đây, sidebar không bao giờ mất -->
+            <iframe id="content-frame" title="content" src="/home" frameborder="0"></iframe>
+        </section>
+    </main>
+</div>
+
+<script>
+    const frame = document.getElementById('content-frame');
+    const title = document.getElementById('topbar-title');
+    const items = document.querySelectorAll('.menu-item');
+
+    // Map tiêu đề cho từng route
+    const titles = {
+        "/home": "Trang chủ",
+        "/khach-hang": "Khách hàng",
+        "/lich-hen": "Lịch hẹn",
+        "/kham-dieu-tri": "Khám & Điều trị",
+        "/dich-vu": "Dịch vụ",
+        "/nhan-su": "Nhân sự",
+        "/thuoc": "Thuốc",
+        "/vattu": "Vật tư",
+        "/hoa-don": "Quản lý hóa đơn",
+        "/doanh-thu": "Doanh thu",
+        "/bao-cao": "Báo cáo",
+        "/vattu/them-danh-sach": "Vật tư"
+    };
+
+    // Khôi phục route lần trước (nếu có)
+    const saved = localStorage.getItem('app:lastRoute');
+    if (saved) {
+        frame.src = saved;
+        title.textContent = titles[saved] || "Hệ thống";
+
+        items.forEach(i => {
+            i.classList.toggle('active', i.getAttribute('data-route') === saved);
+        });
+    }
+
+    // Bắt sự kiện click menu
+    items.forEach(a => {
+        a.addEventListener('click', (e) => {
+            e.preventDefault();
+            const route = a.getAttribute('data-route');
+            frame.src = route;
+            title.textContent = titles[route] || "Hệ thống";
+
+            items.forEach(i => i.classList.remove('active'));
+            a.classList.add('active');
+
+            localStorage.setItem('app:lastRoute', route);
+        });
+    });
+
+    // Tự co giãn iframe theo chiều cao màn hình
+    const resize = () => {
+        const topbarHeight = document.querySelector('.topbar').offsetHeight;
+        frame.style.height = (window.innerHeight - topbarHeight) + 'px';
+    };
+    window.addEventListener('resize', resize);
+    window.addEventListener('load', resize);
+</script>
+</body>
+</html>
