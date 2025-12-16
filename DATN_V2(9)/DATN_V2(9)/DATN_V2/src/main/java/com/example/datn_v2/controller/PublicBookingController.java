@@ -4,6 +4,7 @@ import com.example.datn_v2.dto.OnlineBookingRequest;
 import com.example.datn_v2.repository.DichVuRepository;
 import com.example.datn_v2.repository.LichHenRepository;
 import com.example.datn_v2.repository.NhanSuRepository;
+import com.example.datn_v2.repository.KhachHangRepository;
 import com.example.datn_v2.service.BookingService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -31,6 +32,7 @@ public class PublicBookingController {
     private final DichVuRepository dvRepo;
     private final NhanSuRepository nsRepo;
     private final LichHenRepository lhRepo;
+    private final KhachHangRepository khRepo;
 
     @InitBinder
     public void initBinder(WebDataBinder binder) {
@@ -48,7 +50,13 @@ public class PublicBookingController {
     public String bookingForm(@RequestParam(value = "phone", required = false) String phone,
                               Model model) {
         OnlineBookingRequest form = new OnlineBookingRequest();
-        if (phone != null && phone.matches("\\d{10}")) form.setSoDienThoai(phone);
+        if (phone != null && phone.matches("\\d{10}")) {
+            form.setSoDienThoai(phone);
+            khRepo.findBySoDienThoai(phone).ifPresent(kh -> {
+                form.setHoTen(kh.getHoTen());
+                form.setEmail(kh.getEmail());
+            });
+        }
 
         model.addAttribute("form", form);
         model.addAttribute("dichVuList", dvRepo.findAll());

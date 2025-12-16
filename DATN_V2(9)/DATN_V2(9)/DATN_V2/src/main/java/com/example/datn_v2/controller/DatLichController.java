@@ -17,7 +17,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Validated
 public class DatLichController {
 
-    @GetMapping({"/dat-lich-1"})
+        @GetMapping({"/dat-lich-1"})
     public String home(@RequestParam(value = "ok", required = false) String ok,
                        @RequestParam(value = "err", required = false) String err,
                        Model model) {

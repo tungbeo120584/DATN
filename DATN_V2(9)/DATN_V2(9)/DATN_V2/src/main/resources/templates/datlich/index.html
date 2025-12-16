@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Trang chủ</title>
+    <link rel="stylesheet" th:href="@{/css/home.css}">
+</head>
+<body>
+
+<!-- Thông báo từ redirect -->
+<div class="alert alert--ok" th:if="${ok}" th:text="${ok}"></div>
+<div class="alert alert--err" th:if="${err}" th:text="${err}"></div>
+
+<!-- Vùng hero nền ảnh + overlay, khối đặt lịch ở giữa -->
+<section id="hero" class="hero">
+    <div class="hero__overlay"></div>
+
+    <div id="quick-book" class="quick-card">
+        <h3 class="quick-title">ĐẶT LỊCH KHÁM</h3>
+        <p class="quick-sub">Khám xong trả tiền, hủy lịch không sao</p>
+
+        <form action="/dat-lich-nhanh" method="post" novalidate onsubmit="return validatePhone(this)">
+            <div class="quick-row">
+                <input class="quick-input"
+                       type="tel"
+                       name="phone"
+                       placeholder="Nhập SĐT 10 số"
+                       pattern="[0-9]{10}"
+                       inputmode="numeric"
+                       maxlength="10"
+                       title="Vui lòng nhập đúng 10 chữ số"
+                       oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)">
+                <button class="quick-btn" type="submit">ĐẶT LỊCH NGAY</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<script>
+    // Bảo vệ bổ sung: hiện thông báo rõ ràng nếu không đủ 10 số
+    function validatePhone(form){
+      const inp = form.querySelector('input[name="phone"]');
+      const v = (inp.value || '').trim();
+      if(v.length !== 10 || /[^0-9]/.test(v)){
+        alert('Bạn cần nhập đủ 10 số điện thoại trước khi đặt lịch.');
+        inp.focus();
+        return false;
+      }
+      return true;
+    }
+</script>
+</body>
+</html>

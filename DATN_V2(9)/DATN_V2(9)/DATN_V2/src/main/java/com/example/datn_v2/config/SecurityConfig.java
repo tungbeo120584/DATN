@@ -46,7 +46,12 @@ public class SecurityConfig {
                         // Cho phép static + trang login
                         .requestMatchers("/login", "/error", "/403",
                                 "/css/**", "/js/**", "/images/**", "/webjars/**").permitAll()
-
+                        .requestMatchers(
+                                "/dat-lich/**",
+                                "/dat-lich-1",
+                                "/dat-lich-nhanh",
+                                "/api/lich-hen/**"
+                        ).permitAll()
                         // Home: chỉ cần đăng nhập
                         .requestMatchers("/home").authenticated()
 
