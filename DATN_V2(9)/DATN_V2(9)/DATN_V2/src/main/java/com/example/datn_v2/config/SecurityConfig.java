@@ -47,6 +47,9 @@ public class SecurityConfig {
                         .requestMatchers("/login", "/error", "/403",
                                 "/css/**", "/js/**", "/images/**", "/webjars/**").permitAll()
 
+                        // Trang đặt lịch online cho khách và các API liên quan
+                        .requestMatchers("/dat-lich/**", "/api/lich-hen/**").permitAll()
+
                         // Home: chỉ cần đăng nhập
                         .requestMatchers("/home").authenticated()
 

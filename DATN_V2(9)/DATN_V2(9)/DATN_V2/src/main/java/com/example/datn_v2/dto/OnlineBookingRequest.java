@@ -5,6 +5,7 @@ import lombok.*;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
@@ -42,4 +43,11 @@ public class OnlineBookingRequest {
     // Thời lượng phút (default 30)
     @Min(10) @Max(240)
     private Integer thoiLuongPhut = 30;
+
+    @AssertTrue(message = "Thời gian hẹn phải từ thời điểm hiện tại trở đi")
+    public boolean isThoiGianHopLe() {
+        if (ngay == null || gioBatDau == null) return true;
+        LocalDateTime start = LocalDateTime.of(ngay, gioBatDau);
+        return !start.isBefore(LocalDateTime.now());
+    }
 }
